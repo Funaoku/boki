@@ -1,0 +1,59 @@
+version: view/v1
+
+# 想定読者は学習者本人（社会人1年目・IT初心者・簿記2級を2ヶ月で取得中、弱点は決算整理まわり）。
+# 明示の希望はなかったため、「全体像が一目で分かり、どこから読めばいいか・各資料がどうつながるか
+# が掴める」初心者寄りの方針を推定した。違えば下の prompt テンプレートで再ターゲットできる。
+
+audience:
+  role: beginner
+  familiarity: beginner
+  stated_preferences:
+    - reading_path
+    - cards
+    - sequence
+  dislikes:
+    - dense_table
+
+intent:
+  primary_goal: "/boki に何があり、どの順で・どうつながって学べばいいかを一目で掴む"
+  secondary_goals:
+    - "各資料の中身（何を扱うノートか）をカードでざっと把握する"
+    - "今後資料が増えても置き場所と学ぶ順番が分かる地図にする"
+
+presentation:
+  preferred_forms:
+    - reading_path
+    - cards
+    - sequence
+    - faq
+  avoid_forms:
+    - dense_table
+  density: medium
+  tone: friendly
+  visual_style: "やさしく読みやすい。図やカードで関係が見える。装飾過多にしない"
+  interaction_level: medium
+
+focus:
+  emphasize:
+    - reading_order
+    - purpose
+    - dependencies
+    - risks
+  de_emphasize:
+    - minor_details
+
+html_generation_policy:
+  allow_creative_layout: true
+  must_include:
+    - overview
+    - source_references
+    - prompt_templates
+  should_include:
+    - progressive_disclosure
+    - visual_grouping
+    - next_questions
+    - reading_path
+  must_not_include:
+    - external_script
+    - remote_css
+    - network_request

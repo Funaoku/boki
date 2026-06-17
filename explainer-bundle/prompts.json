@@ -1,0 +1,37 @@
+[
+  {
+    "id": "view-table",
+    "title": "一覧テーブルのビューを追加",
+    "description": "全資料を「論点 / 重要度 / 難しさ / 読む順 / つながり / 出典」で一覧したい人向け。",
+    "tags": ["view", "table"],
+    "prompt": "あなたは理解支援のための iframe ビューを作るアシスタントです。\n下記の yml をまず読み込んでから、テーブル中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。\n\n# 参照（必ず読み込む）\n- core.yaml: {{core_yaml_path}}\n- view.yaml: {{view_yaml_path}}\nこれらのファイルを開いて意味構造と見せ方の方針を把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。\n\n# このビューの表現\n- /boki の各資料を1行ずつ並べるテーブル。列の例: 資料(ファイル名) / 種類(計画・復習・工業) / 重要度 / 難しさ / 読む順番 / つながり / 出典\n- 種類や読む順で並べ替え・絞り込みできるようにしてよい（すべて iframe 内で完結）。\n- テーブルの後に「次に読むべき箇所」と「次に自分やAIへ問うとよいこと」も付ける。\n\n# 出力ルール\n- 出力は <!DOCTYPE html> から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。\n- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。\n- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。\n- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。\n- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。\n- 保存先の例: バンドルの views/ に新しいファイルとして置き、build_html.py を --view-html \"一覧テーブル=その.html\" で再実行すると新しいタブとして増えます。"
+  },
+  {
+    "id": "view-checklist",
+    "title": "試験対策チェックリストのビューを追加",
+    "description": "合格までに「やること・つぶす論点」をチェックして進捗管理したい人向け。",
+    "tags": ["view", "checklist", "exam"],
+    "prompt": "あなたは理解支援のための iframe ビューを作るアシスタントです。\n下記の yml をまず読み込んでから、簿記2級 合格に向けたチェックリスト中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。\n\n# 参照（必ず読み込む）\n- core.yaml: {{core_yaml_path}}\n- view.yaml: {{view_yaml_path}}\nこれらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。\n\n# このビューの表現\n- 学習計画(study_plan)の戦略と各資料の論点を、チェックできる項目リストにする。\n- 「工業（入門→費目別→個別原価）」「3級の弱点（決算整理）」「これから足す商業簿記」などをグループ分け。\n- 各項目に重要度・難しさ・読む順の目安を添える。リスク（速習・工業偏り・連結の深追い）への注意も入れる。\n- チェックは iframe 内だけで完結する見た目でよい（保存はしなくてよい）。\n\n# 出力ルール\n- 出力は <!DOCTYPE html> から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。\n- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。\n- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。\n- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。\n- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。"
+  },
+  {
+    "id": "view-glossary",
+    "title": "用語集のビューを追加",
+    "description": "直課・配賦・勘定連絡図・費目別…など出てくる用語をまとめて引きたい人向け。",
+    "tags": ["view", "glossary", "beginner"],
+    "prompt": "あなたは理解支援のための iframe ビューを作るアシスタントです。\n下記の yml をまず読み込んでから、用語集中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。\n\n# 参照（必ず読み込む）\n- core.yaml: {{core_yaml_path}}\n- view.yaml: {{view_yaml_path}}\nこれらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。\n\n# このビューの表現\n- /boki の資料に出てくる簿記用語（例: 三分法・経過勘定・原価の3要素・直接費/間接費・勘定連絡図・直課/配賦・製造間接費・月末仕掛品 など）を、初心者にも分かる短い言葉で説明する用語集。\n- 用語ごとに「どの資料に出てくるか」「なぜ大事か」を添える。頭文字や種類で探せるとなおよい。\n\n# 出力ルール\n- 出力は <!DOCTYPE html> から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。\n- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。\n- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。\n- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。\n- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。"
+  },
+  {
+    "id": "view-faq",
+    "title": "FAQ（よくある疑問）のビューを追加",
+    "description": "「どこから手をつける？」「連結はどこまで？」などの疑問に答える形で見たい人向け。",
+    "tags": ["view", "faq"],
+    "prompt": "あなたは理解支援のための iframe ビューを作るアシスタントです。\n下記の yml をまず読み込んでから、FAQ（質問と回答）中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。\n\n# 参照（必ず読み込む）\n- core.yaml: {{core_yaml_path}}\n- view.yaml: {{view_yaml_path}}\nこれらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。\n\n# このビューの表現\n- 学習者がつまずきやすい疑問（例: どこから読む？/ 工業と商業どちらを先に？/ 決算整理が苦手なときは？/ 連結はどこまでやる？/ ネット試験はいつ受ける？）に、core.yaml の内容を根拠に答える。\n- 質問は開閉できる（details/summary）形にしてよい。\n\n# 出力ルール\n- 出力は <!DOCTYPE html> から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。\n- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。\n- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。\n- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。\n- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。"
+  },
+  {
+    "id": "view-free",
+    "title": "自由に表現を指定してビューを追加",
+    "description": "「こういう見せ方にしたい」を自分で書いて、新しいビューを追加してもらう。",
+    "tags": ["view", "custom"],
+    "prompt": "あなたは理解支援のための iframe ビューを作るアシスタントです。\n下記の yml をまず読み込んでから、希望する表現の新しい iframe ビュー（単一HTML document）を1つ作ってください。\n\n# 参照（必ず読み込む）\n- core.yaml: {{core_yaml_path}}\n- view.yaml: {{view_yaml_path}}\nこれらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。\n\n# このビューの表現\n- {{希望する表現}}\n\n# 出力ルール\n- 出力は <!DOCTYPE html> から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。\n- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。\n- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。\n- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。\n- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。"
+  }
+]

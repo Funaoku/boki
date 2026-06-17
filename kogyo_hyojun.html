@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 標準原価計算</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#b45309; --accent2:#92400e; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#f5ecdf; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#fff7ed; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f4f3f0; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+  .fav { background:#e0f2fe; color:#075985; } .unfav { background:#fee2e2; color:#991b1b; }
+  .badge { display:inline-block; border-radius:4px; padding:1px 8px; font-size:.8rem; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 標準原価計算</h1>
+  <p>2026-06-18 / Week4 ①：あらかじめ決めた「目標原価」と実際を比べる</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>これまでは「実際にかかった原価」を集計してきた。標準原価計算は逆に、
+    <strong>先に「これくらいで作れるはず」という目標（標準原価）を決めておき、実際とのズレ＝差異を分析する</strong>方法。
+    ムダがどこで出たかを見つけるのが目的。</p>
+    <p class="legend">この回のメインは <strong>差異分析</strong>。計算のパターンを覚えれば得点源になる。</p>
+  </div>
+
+  <h2>① 用語の整理</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>用語</th><th>意味</th></tr>
+      <tr><td>原価標準</td><td>製品1個あたりの目標原価（標準）</td></tr>
+      <tr><td>標準原価</td><td>原価標準 × 実際の生産量。「本来かかるべき額」</td></tr>
+      <tr><td>実際原価</td><td>実際にかかった額</td></tr>
+      <tr><td><strong>原価差異</strong></td><td>標準原価 − 実際原価。これを細かく分析する</td></tr>
+    </table>
+    <div class="point">差異の符号の見方：<br>
+      <span class="badge fav">有利差異</span>＝実際が標準より<strong>安く済んだ</strong>（節約）<br>
+      <span class="badge unfav">不利差異</span>＝実際が標準より<strong>高くついた</strong>（ムダ）</div>
+  </div>
+
+  <h2>② 直接材料費の差異</h2>
+  <div class="card">
+    <p>材料費の差異は2つに分かれる。「単価のズレ」と「量のズレ」。</p>
+    <div class="formula">価格差異 ＝（標準単価 − 実際単価）× 実際消費量<br>数量差異 ＝（標準消費量 − 実際消費量）× 標準単価</div>
+    <ul class="tight">
+      <li><strong>価格差異</strong>＝材料が高かった／安かった（仕入れ値の問題）</li>
+      <li><strong>数量差異</strong>＝材料を使いすぎた／節約できた（現場の問題）</li>
+    </ul>
+    <div class="warn">覚え方：価格差異は「<strong>実際</strong>消費量」をかける、数量差異は「<strong>標準</strong>単価」をかける。<br>
+    （差を取る方に対して、もう片方は実際/標準が逆になる、と覚える）</div>
+  </div>
+
+  <h2>③ 直接労務費の差異</h2>
+  <div class="card">
+    <p>材料費と同じ構造。「賃率のズレ」と「時間のズレ」。</p>
+    <div class="formula">賃率差異 ＝（標準賃率 − 実際賃率）× 実際作業時間<br>時間差異 ＝（標準作業時間 − 実際作業時間）× 標準賃率</div>
+    <table class="je">
+      <tr><th>材料費</th><th>労務費</th><th>共通の意味</th></tr>
+      <tr><td>価格差異</td><td>賃率差異</td><td>単価のズレ</td></tr>
+      <tr><td>数量差異</td><td>時間差異</td><td>使った量のズレ</td></tr>
+    </table>
+    <div class="point">材料費と労務費は<strong>双子の構造</strong>。「単価のズレ」と「量のズレ」に分かれる、と1つ覚えれば両方いける。</div>
+  </div>
+
+  <h2>④ 製造間接費の差異（少し複雑）</h2>
+  <div class="card">
+    <p>製造間接費は3つ（または2つ）に分ける。代表的な3分法：</p>
+    <table class="je">
+      <tr><th>差異</th><th>ざっくりの意味</th></tr>
+      <tr><td><strong>予算差異</strong></td><td>使った間接費が予算よりオーバー／節約したか</td></tr>
+      <tr><td><strong>能率差異</strong></td><td>作業時間を効率よく使えたか（時間のムダ）</td></tr>
+      <tr><td><strong>操業度差異</strong></td><td>工場の設備をどれだけ稼働させたか（遊んでいた分）</td></tr>
+    </table>
+    <div class="point">この3つは <strong>「シュラッター図」</strong> という図を描いて求めるのが定番。
+    ヨコ軸に時間、タテ軸に金額をとり、面積で差異を読む。図のパターンを丸暗記でOK。</div>
+    <div class="warn">ここは工業簿記で一番ややこしい所。最初は「予算差異・能率差異・操業度差異の3つがある」と名前だけ覚え、
+    シュラッター図は問題を解きながら手に覚えさせるのが近道。</div>
+  </div>
+
+  <h2>⑤ 差異の符号判定のコツ</h2>
+  <div class="card">
+    <div class="formula">（標準 − 実際）がプラス → <span class="badge fav">有利差異</span>（節約）<br>（標準 − 実際）がマイナス → <span class="badge unfav">不利差異</span>（ムダ）</div>
+    <p class="legend">いつも「標準 − 実際」の順で引けば、プラスが有利・マイナスが不利で統一できる。符号で迷わない。</p>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>標準原価計算の目的を一言で。</summary><p>あらかじめ決めた目標（標準原価）と実際を比べ、ムダ（差異）がどこで出たかを把握すること。</p></details>
+  <details><summary><span class="q-num">問2</span>実際が標準より高くついた差異は、有利・不利のどっち？</summary><p><strong>不利差異</strong>（ムダが出た）。</p></details>
+  <details><summary><span class="q-num">問3</span>直接材料費の差異は何と何に分かれる？</summary><p>価格差異（単価のズレ）と数量差異（使った量のズレ）。</p></details>
+  <details><summary><span class="q-num">問4</span>標準単価@100・実際単価@110・実際消費量500kg。価格差異は？ 有利・不利は？</summary><p>(100 − 110) × 500 ＝ <strong>−5,000円 → 不利差異</strong></p></details>
+  <details><summary><span class="q-num">問5</span>製造間接費の3つの差異の名前は？</summary><p>予算差異・能率差異・操業度差異。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

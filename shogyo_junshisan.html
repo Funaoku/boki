@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 株式会社会計（純資産）</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 株式会社会計（純資産）</h1>
+  <p>2026-06-18 / Week3 ③：株式発行・剰余金の処分</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>会社が資金を集める「株式発行」と、稼いだ利益をどう振り分けるかの「剰余金の処分」。純資産（資本）まわりの仕訳がテーマ。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 純資産の構成（ざっくり地図）</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><strong>資本金</strong>：株主が出資したお金の基本</li>
+      <li><strong>資本剰余金</strong>：資本準備金など（出資のうち資本金にしなかった分）</li>
+      <li><strong>利益剰余金</strong>：利益準備金＋繰越利益剰余金（稼いだ利益の蓄え）</li>
+    </ul>
+    <div class="point">「資本（元手）系」と「利益（儲け）系」の2系統に分かれる、とまず掴む。準備金は会社法で積立を強制されるクッション。</div>
+  </div>
+
+  <h2>② 株式の発行</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>設立・増資（全額資本金）</td><td class="col-debit"><span class="debit">当座預金</span></td><td class="col-credit"><span class="credit">資本金</span></td></tr>
+      <tr><td>払込額の半分を資本準備金に</td><td class="col-debit"><span class="debit">当座預金</span></td><td class="col-credit"><span class="credit">資本金</span><br><span class="credit">資本準備金</span></td></tr>
+    </table>
+    <div class="legend">原則は全額資本金。ただし「2分の1までは資本金にしないでよい」（資本準備金にできる）。</div>
+  </div>
+
+  <h2>③ 剰余金の配当と処分</h2>
+  <div class="card">
+    <p>株主総会で、繰越利益剰余金から配当や積立を決める。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>配当・積立を決定</td><td class="col-debit"><span class="debit">繰越利益剰余金</span></td><td class="col-credit"><span class="credit">未払配当金</span><br><span class="credit">利益準備金</span></td></tr>
+      <tr><td>後日、配当を支払い</td><td class="col-debit"><span class="debit">未払配当金</span></td><td class="col-credit"><span class="credit">当座預金</span></td></tr>
+    </table>
+    <div class="warn">配当するときは、利益準備金を「配当金の10分の1」積み立てる義務がある（資本準備金＋利益準備金が資本金の4分の1に達するまで）。この積立額の計算が頻出。</div>
+  </div>
+
+  <h2>④ 当期純利益の振替</h2>
+  <div class="card">
+    <p>決算で、損益勘定で計算した当期純利益を繰越利益剰余金へ振り替える。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>当期純利益を振替</td><td class="col-debit"><span class="debit">損益</span></td><td class="col-credit"><span class="credit">繰越利益剰余金</span></td></tr>
+    </table>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>純資産は大きく「資本系」と何系の2つに分かれる？</summary><p>利益系（利益剰余金）。</p></details>
+  <details><summary><span class="q-num">問2</span>株式の払込で、原則どこまで資本金にしなくてよい？</summary><p>払込額の2分の1まで（資本準備金にできる）。</p></details>
+  <details><summary><span class="q-num">問3</span>配当金100,000を決定。利益準備金の積立額（原則）は？</summary><p>配当金の1/10 ＝ <strong>10,000円</strong>（上限に達していない場合）。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>簿記3級 復習資料 — 弱点ポイント集</title>
+<style>
+  :root {
+    --debit: #2563eb;   /* 借方=青 */
+    --credit: #dc2626;  /* 貸方=赤 */
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --line: #e2e2dd;
+    --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    line-height: 1.8;
+    color: #222;
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 80px; }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 18px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .9; font-size: .9rem; }
+  h2 {
+    margin-top: 40px;
+    padding: 8px 14px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 1.2rem;
+  }
+  h3 { margin-top: 28px; color: var(--accent); border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+  .debit { color: var(--debit); font-weight: 700; }
+  .credit { color: var(--credit); font-weight: 700; }
+  .legend { font-size: .85rem; margin: 4px 0 0; }
+
+  /* 仕訳テーブル */
+  table.je { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  table.je th, table.je td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  table.je th { background: #eef2f1; }
+  table.je td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-debit { background: #eff5ff; }
+  .col-credit { background: #fef2f2; }
+
+  .point {
+    background: #fffbe6;
+    border-left: 5px solid #f1c40f;
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .warn {
+    background: #fdecea;
+    border-left: 5px solid var(--credit);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .formula {
+    background: #f0fdfa;
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-weight: 600;
+    margin: 10px 0;
+  }
+  details {
+    background: #f4f7f6;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  details[open] summary { margin-bottom: 8px; }
+  .q-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 8px;
+    margin-right: 6px;
+    font-size: .85rem;
+  }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-weight: 700;
+    margin: 12px 0;
+  }
+  .flow span.step {
+    background: #fff;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+  .flow span.arrow { color: var(--accent); }
+  .flow span.hl { background: var(--accent); color: #fff; }
+  ul.tight { margin: 6px 0; }
+  .tag { font-size: .8rem; color: #888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>簿記3級 復習資料 — 弱点ポイント集</h1>
+  <p>2026-06-16 / テストで間違えた「決算整理まわり」を重点的に</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>色のルール（ずっと共通）</strong>
+    <p class="legend"><span class="debit">借方（左）＝青</span> ／ <span class="credit">貸方（右）＝赤</span></p>
+    <p class="legend">迷ったら基本の型：<span class="debit">資産↑・費用↑</span> は借方、<span class="credit">負債↑・純資産↑・収益↑</span> は貸方に書く。</p>
+  </div>
+
+  <!-- ① 三分法 -->
+  <h2>① 三分法の科目（仕入・売上）</h2>
+  <p>テストで「商品」と書いてしまった所。商品売買は <strong>三分法</strong> で記録するのが基本。</p>
+  <div class="card">
+    <strong>三分法で使う3つの科目</strong>
+    <ul class="tight">
+      <li><span class="debit">仕入</span>（費用）… 商品を<strong>買った</strong>とき</li>
+      <li><span class="credit">売上</span>（収益）… 商品を<strong>売った</strong>とき</li>
+      <li>繰越商品（資産）… 決算で売れ残りを次期に繰り越すとき</li>
+    </ul>
+    <div class="warn">「商品」という科目は三分法では<strong>使わない</strong>。買ったら<span class="debit">仕入</span>、売ったら<span class="credit">売上</span>。</div>
+    <table class="je">
+      <tr><th>取引</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>商品50,000を現金で仕入れ</td><td class="col-debit"><span class="debit">仕入</span> 50,000</td><td class="col-credit"><span class="credit">現金</span> 50,000</td></tr>
+      <tr><td>商品80,000を売上（現金30,000・残り掛け）</td><td class="col-debit"><span class="debit">現金</span> 30,000<br><span class="debit">売掛金</span> 50,000</td><td class="col-credit"><span class="credit">売上</span> 80,000</td></tr>
+    </table>
+  </div>
+
+  <!-- ② 決算の流れ -->
+  <h2>② 決算の全体の流れ</h2>
+  <p>「試算表 → ? → 財務諸表」の「?」が抜けていた所。間に入るのが <strong>決算整理</strong>。</p>
+  <div class="card">
+    <div class="flow">
+      <span class="step">試算表</span>
+      <span class="arrow">→</span>
+      <span class="step hl">決算整理<br>(整理仕訳)</span>
+      <span class="arrow">→</span>
+      <span class="step">精算表</span>
+      <span class="arrow">→</span>
+      <span class="step">財務諸表<br>(B/S・P/L)</span>
+    </div>
+    <div class="point">
+      <strong>試算表の目的</strong>＝「仕訳・転記が正しくできたかの<strong>検算</strong>」。
+      借方合計と貸方合計が一致するかを確認する表。<br>
+      （会社の財政状態を見せるのは最後の「財務諸表」の役割）
+    </div>
+    <p><strong>決算整理</strong>＝期末にだけやる修正作業。これがこの資料の本題👇<br>
+    代表選手は <span class="tag">③貸倒引当金・④減価償却・⑤経過勘定・⑥売上原価</span> の4つ。</p>
+  </div>
+
+  <!-- ③ 貸倒引当金 -->
+  <h2>③ 貸倒引当金（差額補充法）</h2>
+  <p class="tag">テスト Q3：空欄だった所</p>
+  <div class="card">
+    <p><strong>考え方：</strong>売掛金などは「将来いくらか回収できないかも」。その見積りを先に費用にしておく。</p>
+    <div class="formula">あるべき残高 = 売掛金など × 設定率<br>追加で計上する額 = あるべき残高 − いまの引当金残高 <span class="tag">←これが差額補充法</span></div>
+    <p><strong>例：</strong>売掛金 200,000 × 2% ＝ あるべき残高 4,000。今の残高が 1,000 なので、差額 <strong>3,000</strong> を足す。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">貸倒引当金繰入</span> 3,000</td><td class="col-credit"><span class="credit">貸倒引当金</span> 3,000</td></tr>
+    </table>
+    <p class="legend">借方の「貸倒引当金繰入」は費用。貸方の「貸倒引当金」は売掛金のマイナスを表す科目（評価勘定）。</p>
+  </div>
+
+  <!-- ④ 減価償却 -->
+  <h2>④ 減価償却（直接法 / 間接法）</h2>
+  <p class="tag">テスト Q4：金額は正解。でも「間接法」の書き方が違った所</p>
+  <div class="card">
+    <p><strong>考え方：</strong>建物・備品などは長く使う。買った年に全額費用にせず、使う年数で分けて費用にする。</p>
+    <div class="formula">定額法の1年分 = (取得原価 − 残存価額) ÷ 耐用年数</div>
+    <p><strong>例：</strong>備品 300,000・残存ゼロ・5年 → 300,000 ÷ 5 ＝ <strong>60,000</strong>/年</p>
+
+    <h3>直接法 と 間接法のちがい</h3>
+    <table class="je">
+      <tr><th>方法</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>直接法<br><span class="tag">資産を直接へらす</span></td><td class="col-debit"><span class="debit">減価償却費</span> 60,000</td><td class="col-credit"><span class="credit">備品</span> 60,000</td></tr>
+      <tr><td><strong>間接法</strong><br><span class="tag">累計額に積み上げる</span></td><td class="col-debit"><span class="debit">減価償却費</span> 60,000</td><td class="col-credit"><span class="credit">備品減価償却累計額</span> 60,000</td></tr>
+    </table>
+    <div class="warn">「間接法」と言われたら貸方は <strong>○○減価償却累計額</strong>。備品を直接へらすのは直接法。<br>2級でも超頻出なので、ここで区別を体に入れておく。</div>
+  </div>
+
+  <!-- ⑤ 経過勘定 -->
+  <h2>⑤ 経過勘定（前払・前受・未払・未収）</h2>
+  <p class="tag">テスト Q5：空欄だった所。決算整理の山場のひとつ</p>
+  <div class="card">
+    <p><strong>考え方：</strong>「払った／もらったタイミング」と「実際に使った期間」がズレるとき、当期の分だけになるよう調整する。</p>
+    <table class="je">
+      <tr><th>パターン</th><th>意味</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>前払費用</td><td>払いすぎ（来期分の費用）</td><td class="col-debit"><span class="debit">前払◯◯</span>（資産）</td><td class="col-credit"><span class="credit">◯◯（費用）</span></td></tr>
+      <tr><td>未払費用</td><td>まだ払ってない当期の費用</td><td class="col-debit"><span class="debit">◯◯（費用）</span></td><td class="col-credit"><span class="credit">未払◯◯</span>（負債）</td></tr>
+      <tr><td>前受収益</td><td>もらいすぎ（来期分の収益）</td><td class="col-debit"><span class="debit">◯◯（収益）</span></td><td class="col-credit"><span class="credit">前受◯◯</span>（負債）</td></tr>
+      <tr><td>未収収益</td><td>まだもらってない当期の収益</td><td class="col-debit"><span class="debit">未収◯◯</span>（資産）</td><td class="col-credit"><span class="credit">◯◯（収益）</span></td></tr>
+    </table>
+    <p><strong>例（前払）：</strong>保険料のうち次期分 12,000 を繰り延べる。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">前払保険料</span> 12,000</td><td class="col-credit"><span class="credit">保険料</span> 12,000</td></tr>
+    </table>
+    <div class="point">コツ：「<strong>前</strong>」が付く前払・前受は来期分を今切り離す。「<strong>未</strong>」が付く未払・未収は当期分を今足す。</div>
+  </div>
+
+  <!-- ⑥ 売上原価 -->
+  <h2>⑥ おまけ：売上原価の算定（しーくり・くりしー）</h2>
+  <div class="card">
+    <p>三分法では決算で「仕入」を売上原価に直す。語呂で <strong>「しーくり くりしー」</strong>。</p>
+    <div class="formula">売上原価 = 期首商品 + 当期仕入 − 期末商品</div>
+    <table class="je">
+      <tr><th>意味</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>期首分を仕入に振替（しーくり）</td><td class="col-debit"><span class="debit">仕入</span> ×××</td><td class="col-credit"><span class="credit">繰越商品</span> ×××</td></tr>
+      <tr><td>期末分を繰越商品に振替（くりしー）</td><td class="col-debit"><span class="debit">繰越商品</span> ×××</td><td class="col-credit"><span class="credit">仕入</span> ×××</td></tr>
+    </table>
+  </div>
+
+  <!-- 確認テスト -->
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+
+  <details>
+    <summary><span class="q-num">問1</span>商品 120,000 を仕入れ、代金は掛けとした。</summary>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">仕入</span> 120,000</td><td class="col-credit"><span class="credit">買掛金</span> 120,000</td></tr>
+    </table>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問2</span>決算。売掛金期末残高 500,000 に対し 3% の貸倒引当金を設定（差額補充法、現在残高 5,000）。</summary>
+    <p>500,000 × 3% = 15,000。差額 15,000 − 5,000 = <strong>10,000</strong>。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">貸倒引当金繰入</span> 10,000</td><td class="col-credit"><span class="credit">貸倒引当金</span> 10,000</td></tr>
+    </table>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問3</span>建物 1,000,000・残存価額ゼロ・耐用年数 25年・定額法・<strong>間接法</strong>で減価償却。</summary>
+    <p>1,000,000 ÷ 25 = <strong>40,000</strong>。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">減価償却費</span> 40,000</td><td class="col-credit"><span class="credit">建物減価償却累計額</span> 40,000</td></tr>
+    </table>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問4</span>決算。当期分の家賃 30,000 がまだ未払い（来月払う）。</summary>
+    <p>「未払」＝当期の費用を今足す。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">支払家賃</span> 30,000</td><td class="col-credit"><span class="credit">未払家賃</span> 30,000</td></tr>
+    </table>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問5</span>「試算表 → ? → 精算表 → 財務諸表」。? に入る手続きは？</summary>
+    <p><strong>決算整理（決算整理仕訳）</strong>。貸倒引当金・減価償却・経過勘定・売上原価などを期末に修正する作業。</p>
+  </details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">
+    daily / boki — 自分用の復習資料
+  </p>
+
+</div>
+</body>
+</html>

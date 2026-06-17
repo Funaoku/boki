@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>簿記2級 学習資料 もくじ</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --shogyo:#0f766e; --kogyo:#b45309; --base:#475569; }
+  * { box-sizing:border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.7; color:#222; background:var(--bg); margin:0; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:#1f2937; color:#fff; padding:30px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.6rem; }
+  header p { margin:0; opacity:.85; font-size:.9rem; }
+  h2 { margin-top:36px; font-size:1.2rem; display:flex; align-items:center; gap:10px; }
+  h2 .dot { width:14px; height:14px; border-radius:50%; display:inline-block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-top:12px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-left:5px solid var(--base); border-radius:10px; padding:14px 16px; text-decoration:none; color:#222; transition:.15s; }
+  a.card:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.08); }
+  a.card .t { font-weight:700; font-size:1.02rem; }
+  a.card .d { font-size:.82rem; color:#666; margin-top:2px; }
+  a.card.shogyo { border-left-color:var(--shogyo); }
+  a.card.kogyo { border-left-color:var(--kogyo); }
+  a.card.base { border-left-color:var(--base); }
+  .num { font-size:.75rem; color:#999; font-weight:400; margin-right:4px; }
+  .note { background:#fffbe6; border-left:5px solid #f1c40f; padding:12px 16px; margin:20px 0; border-radius:0 6px 6px 0; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>簿記2級 学習資料 もくじ</h1>
+  <p>daily / boki — 自分用のまとめ集（クリックで各資料へ）</p>
+</header>
+<div class="wrap">
+
+  <div class="note">
+    <strong>使い方：</strong>上から順でも、苦手なところだけでもOK。各資料の最後にクリックで開く確認テスト付き。<br>
+    色分け：<span style="color:var(--shogyo);font-weight:700;">■商業簿記</span> ／ <span style="color:var(--kogyo);font-weight:700;">■工業簿記</span> ／ <span style="color:var(--base);font-weight:700;">■基礎・計画</span>
+  </div>
+
+  <h2><span class="dot" style="background:var(--base);"></span>基礎・計画</h2>
+  <div class="grid">
+    <a class="card base" href="study_plan.md"><div class="t">学習計画</div><div class="d">2ヶ月スケジュール・戦略</div></a>
+    <a class="card base" href="3kyu_review.html"><div class="t">3級 復習</div><div class="d">決算整理・三分法・決算の流れ</div></a>
+  </div>
+
+  <h2><span class="dot" style="background:var(--kogyo);"></span>工業簿記</h2>
+  <div class="grid">
+    <a class="card kogyo" href="kogyo_intro.html"><div class="t"><span class="num">1</span>入門</div><div class="d">原価の分類・流れ</div></a>
+    <a class="card kogyo" href="kogyo_himokubetsu.html"><div class="t"><span class="num">2</span>費目別計算</div><div class="d">材料費・労務費・経費</div></a>
+    <a class="card kogyo" href="kogyo_kobetsu.html"><div class="t"><span class="num">3</span>個別原価計算</div><div class="d">直課・配賦・原価計算表</div></a>
+    <a class="card kogyo" href="kogyo_bumonbetsu.html"><div class="t"><span class="num">4</span>部門別原価計算</div><div class="d">補助部門費の配賦</div></a>
+    <a class="card kogyo" href="kogyo_sogo.html"><div class="t"><span class="num">5</span>総合原価計算</div><div class="d">月末仕掛品・換算量</div></a>
+    <a class="card kogyo" href="kogyo_hyojun.html"><div class="t"><span class="num">6</span>標準原価計算</div><div class="d">差異分析</div></a>
+    <a class="card kogyo" href="kogyo_chokusetsu.html"><div class="t"><span class="num">7</span>直接原価計算・CVP</div><div class="d">損益分岐点</div></a>
+  </div>
+
+  <h2><span class="dot" style="background:var(--shogyo);"></span>商業簿記</h2>
+  <div class="grid">
+    <a class="card shogyo" href="shogyo_shohin.html"><div class="t"><span class="num">1</span>商品売買</div><div class="d">売上原価対立法・クレジット</div></a>
+    <a class="card shogyo" href="shogyo_tegata.html"><div class="t"><span class="num">2</span>手形・電子記録債権</div><div class="d">銀行勘定調整表</div></a>
+    <a class="card shogyo" href="shogyo_kotei.html"><div class="t"><span class="num">3</span>固定資産</div><div class="d">定率法・リース・圧縮記帳</div></a>
+    <a class="card shogyo" href="shogyo_yukashoken.html"><div class="t"><span class="num">4</span>有価証券</div><div class="d">保有目的の4分類</div></a>
+    <a class="card shogyo" href="shogyo_hikiate.html"><div class="t"><span class="num">5</span>引当金</div><div class="d">賞与・退職給付・修繕</div></a>
+    <a class="card shogyo" href="shogyo_junshisan.html"><div class="t"><span class="num">6</span>株式会社会計</div><div class="d">株式発行・剰余金処分</div></a>
+    <a class="card shogyo" href="shogyo_zeikoka.html"><div class="t"><span class="num">7</span>税金・税効果会計</div><div class="d">法人税・消費税</div></a>
+    <a class="card shogyo" href="shogyo_gaika.html"><div class="t"><span class="num">8</span>外貨建取引</div><div class="d">為替差損益</div></a>
+    <a class="card shogyo" href="shogyo_honshiten.html"><div class="t"><span class="num">9</span>本支店会計</div><div class="d">本店・支店勘定</div></a>
+    <a class="card shogyo" href="shogyo_renketsu.html"><div class="t"><span class="num">10</span>連結会計</div><div class="d">投資と資本の相殺・のれん</div></a>
+    <a class="card shogyo" href="shogyo_zaimu.html"><div class="t"><span class="num">11</span>財務諸表・精算表</div><div class="d">P/L・B/S 総まとめ</div></a>
+  </div>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

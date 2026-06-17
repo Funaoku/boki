@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 固定資産</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 固定資産</h1>
+  <p>2026-06-18 / Week2 ③：減価償却の応用・200%定率法・リース・圧縮記帳</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>3級で定額法はやった。2級では償却方法が増え、リース取引や圧縮記帳など新論点も加わる。減価償却の応用が中心。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 減価償却の方法（2級で増える）</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>方法</th><th>計算</th></tr>
+      <tr><td>定額法</td><td>(取得原価 − 残存価額) ÷ 耐用年数（毎年同じ額）</td></tr>
+      <tr><td><strong>定率法（200%定率法）</strong></td><td>期首帳簿価額 × 償却率。償却率 ＝ (1÷耐用年数) × 200%</td></tr>
+      <tr><td>生産高比例法</td><td>(取得原価−残存) × その期の利用量 ÷ 総利用可能量</td></tr>
+    </table>
+    <h3>200%定率法の例</h3>
+    <p>取得原価 1,000,000円・耐用年数5年。償却率 ＝ (1÷5)×200% ＝ 0.4</p>
+    <div class="formula">1年目 ＝ 1,000,000 × 0.4 ＝ 400,000<br>2年目 ＝ (1,000,000−400,000) × 0.4 ＝ 240,000</div>
+    <div class="point">定率法は「<strong>残っている帳簿価額</strong>に率をかける」ので、最初が大きく後で小さくなる。定額法（毎年同じ）との違いをまず押さえる。</div>
+  </div>
+
+  <h2>② リース取引</h2>
+  <div class="card">
+    <p>機械などを借りて使う取引。2級では2種類。</p>
+    <table class="je">
+      <tr><th>種類</th><th>扱い</th></tr>
+      <tr><td><strong>ファイナンス・リース</strong></td><td>実質「買ったのと同じ」→ リース資産・リース債務を計上し、減価償却もする</td></tr>
+      <tr><td><strong>オペレーティング・リース</strong></td><td>ただの賃貸借 → 払った分を「支払リース料」（費用）で処理</td></tr>
+    </table>
+    <table class="je">
+      <tr><th>場面（ファイナンス）</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>リース開始</td><td class="col-debit"><span class="debit">リース資産</span></td><td class="col-credit"><span class="credit">リース債務</span></td></tr>
+    </table>
+    <div class="point">判断のコツ：「実質的に自分のものとして使い倒す」ならファイナンス（資産計上）、「ただ借りてるだけ」ならオペレーティング（費用）。</div>
+  </div>
+
+  <h2>③ その他の論点</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><strong>固定資産の売却・除却・買換え</strong>：帳簿価額と売却額の差で売却損益</li>
+      <li><strong>圧縮記帳</strong>：国の補助金で資産を買ったとき、補助金分だけ資産を減らして課税を繰り延べる</li>
+      <li><strong>建設仮勘定</strong>：建設中の建物。完成したら「建物」へ振替</li>
+      <li><strong>資本的支出・収益的支出</strong>：価値を高める支出は資産、維持・修繕は費用</li>
+    </ul>
+    <div class="warn">圧縮記帳の仕訳：補助金受取で「固定資産圧縮損」を計上し、その分資産を減らす。最初は「補助金分だけ資産を小さくする」とだけ理解すればOK。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>200%定率法で、耐用年数8年の償却率は？</summary><p>(1÷8)×200% ＝ 0.25</p></details>
+  <details><summary><span class="q-num">問2</span>取得原価500,000・償却率0.4の定率法。1年目の減価償却費は？</summary><p>500,000 × 0.4 ＝ <strong>200,000円</strong></p></details>
+  <details><summary><span class="q-num">問3</span>「実質的に買ったのと同じ」リースはどちら？ 資産計上する？</summary><p>ファイナンス・リース。リース資産として計上し減価償却もする。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

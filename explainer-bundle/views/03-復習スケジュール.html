@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>復習スケジュール（間隔反復カレンダー）</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#5c6675;
+    --line:#e3e7ee; --accent:#2f6f4f; --accent-soft:#e4f1ea;
+    --plan:#1f7a5a; --kogyo:#b45309; --shogyo:#3a5fa0;
+    --study:#8a93a3; --review:#2f6f4f; --over:#c0392b; --over-soft:#fdecea;
+    --today:#1f7a5a; --warn:#b5691b; --warn-soft:#fbeede;
+    --shadow:0 1px 3px rgba(20,30,50,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151c; --panel:#1a212c; --ink:#e7ecf3; --muted:#9aa6b5;
+    --line:#2a323f; --accent:#5fc28d; --accent-soft:#16302355;
+    --plan:#5fc28d; --kogyo:#e0a866; --shogyo:#8db0e8;
+    --study:#7f8a9a; --review:#5fc28d; --over:#e87a6c; --over-soft:#3a201d66;
+    --today:#5fc28d; --warn:#e0a866; --warn-soft:#3a2c1855;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  .wrap{max-width:900px;margin:0 auto;padding:26px 20px 64px}
+  .badge{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;
+         background:var(--accent-soft);color:var(--accent);font-weight:600;margin-bottom:10px}
+  h1{font-size:1.4rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  h2{font-size:1.08rem;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  .lead{color:var(--muted);margin:-4px 0 12px;font-size:.92rem}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .note{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.85rem}
+  .warnnote{background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:.83rem}
+
+  /* 間隔の説明 */
+  .intervals{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .ivl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;box-shadow:var(--shadow);text-align:center;min-width:74px}
+  .ivl b{display:block;font-size:1.15rem;color:var(--review)}
+  .ivl span{font-size:.72rem;color:var(--muted)}
+
+  /* 入力 */
+  .form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .form label{font-size:.78rem;color:var(--muted);display:block;margin-bottom:3px}
+  select,input[type=date]{font-size:.95rem;padding:6px 8px;border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);color:var(--ink)}
+  button{font-size:.85rem;border:1px solid var(--accent);background:var(--accent);color:#fff;
+    border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600}
+  button.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  button:hover{opacity:.92}
+
+  /* エントリ一覧 */
+  .entries{list-style:none;margin:12px 0 0;padding:0}
+  .entries li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .entries li:first-child{border-top:none}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .d-k{background:var(--kogyo)} .d-s{background:var(--shogyo)} .d-b{background:var(--study)}
+  .entries .when{color:var(--muted);font-size:.82rem}
+  .entries .x{margin-left:auto;border:none;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:0 4px}
+  .empty{color:var(--muted);font-size:.88rem;padding:10px 0}
+
+  /* カレンダー */
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .calhead b{font-size:1.05rem}
+  .navbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 12px;font-weight:600}
+  table.cal{border-collapse:collapse;width:100%;table-layout:fixed}
+  table.cal th{font-size:.76rem;color:var(--muted);padding:4px 0;font-weight:600}
+  table.cal td{border:1px solid var(--line);vertical-align:top;height:64px;padding:3px 4px;position:relative}
+  td.blank{background:transparent;border:none}
+  .dnum{font-size:.78rem;color:var(--muted)}
+  td.today{outline:2px solid var(--today);outline-offset:-2px}
+  td.today .dnum{color:var(--today);font-weight:700}
+  td.sun .dnum{color:#c0392b} td.sat .dnum{color:#3a5fa0}
+  td.has{cursor:pointer}
+  .evs{margin-top:2px;display:flex;flex-direction:column;gap:2px}
+  .ev{font-size:.66rem;border-radius:4px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+  .ev.review{background:var(--review)} .ev.study{background:var(--study)} .ev.over{background:var(--over)}
+  .more{font-size:.62rem;color:var(--muted)}
+  .planband{font-size:.6rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:2px;padding-top:1px}
+
+  /* 復習予定リスト */
+  .agenda{list-style:none;margin:0;padding:0}
+  .agenda li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .agenda li:first-child{border-top:none}
+  .tag{font-size:.68rem;padding:1px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .tag.over{background:var(--over-soft);color:var(--over)} .tag.today{background:var(--today);color:#fff}
+  .agenda .date{color:var(--muted);font-size:.8rem;margin-left:auto;white-space:nowrap}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+  /* 目安スケジュール */
+  .weeks{list-style:none;margin:0;padding:0}
+  .weeks li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+  .weeks li:first-child{border-top:none}
+  .weeks .wk{font-weight:700;color:var(--plan);flex:0 0 96px}
+  .weeks .wt{color:var(--muted)}
+
+  h3.sec{font-size:1rem;margin:28px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line)}
+  .q{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:9px 13px;margin:7px 0;box-shadow:var(--shadow)}
+  .q b{display:block} .q span{color:var(--muted);font-size:.86rem}
+  .rel{font-size:.78rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
+  a.open{font-size:.78rem;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:6px;padding:1px 7px}
+  a.open:hover{background:var(--accent-soft)}
+  footer{margin-top:30px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px}
+  .src{font-family:ui-monospace,Consolas,monospace;font-size:.77rem;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">復習スケジュール・ビュー</span>
+  <h1>🗓 復習スケジュール（間隔反復カレンダー）</h1>
+  <p class="sub">「やった日」を入れると、忘れる前の<strong>最適なタイミング</strong>で復習日が自動で並びます。記憶は時間で薄れるので、間隔を空けて復習すると定着しやすい（間隔反復）。</p>
+
+  <div class="intervals">
+    <div class="ivl"><b>+1</b><span>翌日</span></div>
+    <div class="ivl"><b>+3</b><span>3日後</span></div>
+    <div class="ivl"><b>+7</b><span>7日後</span></div>
+    <div class="ivl"><b>+20</b><span>20日後</span></div>
+  </div>
+  <div class="warnnote">⚠ この枠はメモを<strong>保存しません</strong>（ストレージ不使用）。閉じる/再読込で入力は消えます。残したいときは下の「予定をテキストでコピー」で書き出してください。</div>
+
+  <h2>① 学習ログを入れる</h2>
+  <p class="lead">「やった論点」と「やった日」を選んで追加。複数入れられます。</p>
+  <div class="panel">
+    <div class="form">
+      <div><label for="topic">論点</label>
+        <select id="topic"></select></div>
+      <div><label for="date">やった日</label>
+        <input type="date" id="date"></div>
+      <button id="add" type="button">＋ 追加</button>
+      <button id="today" class="ghost" type="button">今日にする</button>
+    </div>
+    <ul class="entries" id="entries"></ul>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button id="copy" class="ghost" type="button">📋 予定をテキストでコピー</button>
+      <button id="clear" class="ghost" type="button">全部消す</button>
+      <span id="copymsg" style="font-size:.8rem;color:var(--muted);align-self:center"></span>
+    </div>
+  </div>
+
+  <h2>② カレンダー</h2>
+  <div class="panel">
+    <div class="calhead">
+      <button class="navbtn" id="prev" type="button">‹ 前の月</button>
+      <b id="calLabel"></b>
+      <button class="navbtn" id="next" type="button">次の月 ›</button>
+    </div>
+    <table class="cal">
+      <thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
+      <tbody id="calBody"></tbody>
+    </table>
+    <div class="legend">
+      <span><i style="background:var(--study)"></i>学習した日</span>
+      <span><i style="background:var(--review)"></i>復習日</span>
+      <span><i style="background:var(--over)"></i>過ぎた復習</span>
+      <span>点線＝学習計画の週</span>
+    </div>
+  </div>
+
+  <h2>③ これからの復習予定</h2>
+  <p class="lead">今日以降の復習を近い順に。⚠は過ぎてしまった分（早めに復習を）。</p>
+  <div class="panel"><ul class="agenda" id="agenda"></ul></div>
+
+  <h2>④ 目安スケジュール（学習計画の8週間）</h2>
+  <p class="lead">出典: study_plan。各週のいつ・何をの目安。カレンダーにも点線で週区切りが出ます。</p>
+  <div class="panel"><ul class="weeks" id="weeks"></ul></div>
+
+  <h3 class="sec">🔗 関係性（このビューの位置づけ）</h3>
+  <ul class="tight">
+    <li><span class="rel">学習計画 ──いつ──▸ 各論点</span>　計画が「学ぶ日」を、このビューが「復習する日」を担当。</li>
+    <li><span class="rel">学習日 ──+1/+3/+7/+20──▸ 復習日</span>　1論点から4回の復習が生まれる。</li>
+    <li><span class="rel">難 高の論点（連結・標準・総合 等）</span>　忘れやすいので復習日を特に守る。</li>
+  </ul>
+
+  <h3 class="sec">📖 次に読むべき箇所</h3>
+  <ul class="tight">
+    <li>復習日が来た論点は、対応する本文ノートを開いて問題を解き直す（各エントリ／カレンダーから辿れます）。</li>
+    <li>全体像は「学習ロードマップ」タブ、抜け漏れは「合格チェックリスト」タブで確認。</li>
+  </ul>
+
+  <h3 class="sec">❓ 次に自分やAIへ問うとよいこと</h3>
+  <div class="q"><b>復習が溜まったらどれを優先する？</b><span>難 高・重要 高（連結/標準/総合/個別/財務諸表）を先に。</span></div>
+  <div class="q"><b>+20日後が試験日を超えたら？</b><span>受験日から逆算して、直前は弱点だけに絞る。</span></div>
+  <div class="q"><b>1回で理解できなかった論点の間隔は？</b><span>間隔を詰める（例: +1,+2,+4…）の方が定着しやすいかAIに相談。</span></div>
+
+  <footer>
+    <b>出典（source references）</b>
+    <div class="src">
+      boki/study_plan.html ・ boki/3kyu_review.html<br>
+      工業: kogyo_intro / himokubetsu / kobetsu / bumonbetsu / sogo / hyojun / chokusetsu .html<br>
+      商業: shohin / tegata / kotei / yukashoken / hikiate / junshisan / zeikoka / gaika / honshiten / renketsu / zaimu .html
+    </div>
+    <p>意味構造は core.yaml、見せ方は view.yaml に基づく追加ビューです。入力は保存されません。</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ---- テーマ ---- */
+  function applyTheme(){
+    var dark=/theme=dark/.test(location.hash);
+    var el=document.documentElement;
+    if(dark){el.setAttribute('data-theme','dark');}else{el.removeAttribute('data-theme');}
+  }
+  applyTheme(); window.addEventListener('hashchange',applyTheme);
+
+  /* ---- データ（core.yaml の論点）---- */
+  var TOPICS=[
+    {g:'基礎', t:'3級 復習', f:'3kyu_review.html', c:'b'},
+    {g:'工業', t:'工業① 入門', f:'kogyo_intro.html', c:'k'},
+    {g:'工業', t:'工業② 費目別計算', f:'kogyo_himokubetsu.html', c:'k'},
+    {g:'工業', t:'工業③ 個別原価計算', f:'kogyo_kobetsu.html', c:'k'},
+    {g:'工業', t:'工業④ 部門別原価計算', f:'kogyo_bumonbetsu.html', c:'k'},
+    {g:'工業', t:'工業⑤ 総合原価計算', f:'kogyo_sogo.html', c:'k'},
+    {g:'工業', t:'工業⑥ 標準原価計算', f:'kogyo_hyojun.html', c:'k'},
+    {g:'工業', t:'工業⑦ 直接原価・CVP', f:'kogyo_chokusetsu.html', c:'k'},
+    {g:'商業', t:'商業① 商品売買', f:'shogyo_shohin.html', c:'s'},
+    {g:'商業', t:'商業② 手形・銀行勘定', f:'shogyo_tegata.html', c:'s'},
+    {g:'商業', t:'商業③ 固定資産', f:'shogyo_kotei.html', c:'s'},
+    {g:'商業', t:'商業④ 有価証券', f:'shogyo_yukashoken.html', c:'s'},
+    {g:'商業', t:'商業⑤ 引当金', f:'shogyo_hikiate.html', c:'s'},
+    {g:'商業', t:'商業⑥ 株式会社会計', f:'shogyo_junshisan.html', c:'s'},
+    {g:'商業', t:'商業⑦ 税金・税効果', f:'shogyo_zeikoka.html', c:'s'},
+    {g:'商業', t:'商業⑧ 外貨建取引', f:'shogyo_gaika.html', c:'s'},
+    {g:'商業', t:'商業⑨ 本支店会計', f:'shogyo_honshiten.html', c:'s'},
+    {g:'商業', t:'商業⑩ 連結会計', f:'shogyo_renketsu.html', c:'s'},
+    {g:'商業', t:'商業⑪ 財務諸表・精算表', f:'shogyo_zaimu.html', c:'s'}
+  ];
+  var INTERVALS=[{d:1,l:'翌日'},{d:3,l:'3日後'},{d:7,l:'7日後'},{d:20,l:'20日後'}];
+  var WEEKS=[
+    ['W1','6/16〜6/22','3級復習＋工業スタート',2026,5,16,2026,5,22],
+    ['W2','6/23〜6/29','商業 前半＋工業 個別・部門別',2026,5,23,2026,5,29],
+    ['W3','6/30〜7/6','商業 中盤＋工業 総合原価',2026,5,30,2026,6,6],
+    ['W4','7/7〜7/13','商業 後半＋工業 標準原価',2026,6,7,2026,6,13],
+    ['W5','7/14〜7/20','連結＋工業 直接原価',2026,6,14,2026,6,20],
+    ['W6','7/21〜7/27','総復習・弱点補強',2026,6,21,2026,6,27],
+    ['W7','7/28〜8/3','本番形式の演習',2026,6,28,2026,7,3],
+    ['W8','8/4〜8/10','仕上げ＆受験',2026,7,4,2026,7,10]
+  ];
+
+  /* ---- 日付ユーティリティ ---- */
+  function ymd(date){var m=date.getMonth()+1,d=date.getDate();return date.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;}
+  function parse(str){var p=str.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function addDays(date,n){var x=new Date(date.getFullYear(),date.getMonth(),date.getDate());x.setDate(x.getDate()+n);return x;}
+  function mid(date){return new Date(date.getFullYear(),date.getMonth(),date.getDate());}
+  var TODAY=mid(new Date());
+  function diffDays(a,b){return Math.round((mid(a)-mid(b))/86400000);}
+  function jdate(date){return (date.getMonth()+1)+'/'+date.getDate();}
+
+  /* ---- 状態 ---- */
+  var entries=[]; var seq=1;
+  var view={y:TODAY.getFullYear(), m:TODAY.getMonth()}; // 表示中の月
+
+  /* ---- セレクト構築 ---- */
+  var sel=document.getElementById('topic');
+  var groups={};
+  TOPICS.forEach(function(tp,i){
+    if(!groups[tp.g]){var og=document.createElement('optgroup');og.label=tp.g;sel.appendChild(og);groups[tp.g]=og;}
+    var o=document.createElement('option');o.value=String(i);o.textContent=tp.t;groups[tp.g].appendChild(o);
+  });
+  var dateInput=document.getElementById('date');
+  dateInput.value=ymd(TODAY);
+
+  /* ---- イベント生成 ---- */
+  function buildEvents(){
+    var evs=[]; // {date:Date, type:'study'|'review', label, topic, file, c}
+    entries.forEach(function(e){
+      var base=parse(e.date); var tp=TOPICS[e.ti];
+      evs.push({date:base,type:'study',label:'学習',topic:tp.t,file:tp.f,c:tp.c,eid:e.id});
+      INTERVALS.forEach(function(iv){
+        evs.push({date:addDays(base,iv.d),type:'review',label:iv.l,topic:tp.t,file:tp.f,c:tp.c,eid:e.id});
+      });
+    });
+    return evs;
+  }
+
+  /* ---- 描画: エントリ ---- */
+  function renderEntries(){
+    var ul=document.getElementById('entries'); ul.innerHTML='';
+    if(!entries.length){ul.innerHTML='<div class="empty">まだ学習ログがありません。上で論点と日付を選んで「追加」。</div>';return;}
+    entries.slice().sort(function(a,b){return parse(a.date)-parse(b.date);}).forEach(function(e){
+      var tp=TOPICS[e.ti]; var base=parse(e.date);
+      var revs=INTERVALS.map(function(iv){return jdate(addDays(base,iv.d));}).join(' / ');
+      var li=document.createElement('li');
+      li.innerHTML='<span class="dot d-'+tp.c+'"></span><span>'+tp.t+'</span>'+
+        '<span class="when">学習 '+jdate(base)+' → 復習 '+revs+'</span>'+
+        '<button class="x" title="削除" data-id="'+e.id+'">×</button>';
+      ul.appendChild(li);
+    });
+    ul.querySelectorAll('.x').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=+b.getAttribute('data-id');
+        entries=entries.filter(function(e){return e.id!==id;});
+        renderAll();
+      });
+    });
+  }
+
+  /* ---- 描画: カレンダー ---- */
+  function planBandFor(date){
+    for(var i=0;i<WEEKS.length;i++){
+      var w=WEEKS[i];
+      var s=new Date(w[3],w[4],w[5]), e=new Date(w[6],w[7],w[8]);
+      if(mid(date)>=mid(s)&&mid(date)<=mid(e)) return w[0];
+    }
+    return null;
+  }
+  function renderCal(){
+    var y=view.y, m=view.m;
+    document.getElementById('calLabel').textContent=y+'年'+(m+1)+'月';
+    var evs=buildEvents();
+    var byDay={};
+    evs.forEach(function(ev){
+      if(ev.date.getFullYear()===y && ev.date.getMonth()===m){
+        var k=ev.date.getDate(); (byDay[k]=byDay[k]||[]).push(ev);
+      }
+    });
+    var first=new Date(y,m,1); var startW=first.getDay();
+    var days=new Date(y,m+1,0).getDate();
+    var body=document.getElementById('calBody'); body.innerHTML='';
+    var tr=document.createElement('tr'); var col=0;
+    for(var i=0;i<startW;i++){var td=document.createElement('td');td.className='blank';tr.appendChild(td);col++;}
+    for(var d=1;d<=days;d++){
+      if(col===7){body.appendChild(tr);tr=document.createElement('tr');col=0;}
+      var cur=new Date(y,m,d);
+      var td=document.createElement('td');
+      var wd=cur.getDay();
+      if(wd===0)td.classList.add('sun'); if(wd===6)td.classList.add('sat');
+      if(diffDays(cur,TODAY)===0)td.classList.add('today');
+      var html='<div class="dnum">'+d+'</div>';
+      var list=byDay[d]||[];
+      if(list.length){
+        td.classList.add('has');
+        html+='<div class="evs">';
+        list.slice(0,3).forEach(function(ev){
+          var cls=ev.type==='study'?'study':(diffDays(ev.date,TODAY)<0?'over':'review');
+          html+='<div class="ev '+cls+'" title="'+ev.topic+'（'+ev.label+'）">'+(ev.type==='study'?'▶ ':'')+ev.topic+'</div>';
+        });
+        if(list.length>3)html+='<div class="more">＋'+(list.length-3)+'件</div>';
+        html+='</div>';
+      }
+      var band=planBandFor(cur);
+      if(band)html+='<div class="planband">'+band+'</div>';
+      td.innerHTML=html;
+      tr.appendChild(td); col++;
+    }
+    while(col<7&&col>0){var td2=document.createElement('td');td2.className='blank';tr.appendChild(td2);col++;}
+    body.appendChild(tr);
+  }
+
+  /* ---- 描画: 復習予定 ---- */
+  function renderAgenda(){
+    var ul=document.getElementById('agenda'); ul.innerHTML='';
+    var evs=buildEvents().filter(function(ev){return ev.type==='review';});
+    evs.sort(function(a,b){return a.date-b.date;});
+    if(!evs.length){ul.innerHTML='<div class="empty">学習ログを追加すると、ここに復習予定が並びます。</div>';return;}
+    evs.forEach(function(ev){
+      var dd=diffDays(ev.date,TODAY);
+      var cls='',txt='';
+      if(dd<0){cls='over';txt='⚠ '+(-dd)+'日前';}
+      else if(dd===0){cls='today';txt='今日';}
+      else if(dd===1){txt='明日';}
+      else{txt=dd+'日後';}
+      var li=document.createElement('li');
+      li.innerHTML='<span class="tag '+cls+'">'+txt+'</span>'+
+        '<span>'+ev.topic+'</span>'+
+        '<a class="open" href="../../'+ev.file+'">本文</a>'+
+        '<span class="date">'+ev.date.getFullYear()+'/'+jdate(ev.date)+'（'+ev.label+'）</span>';
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---- 描画: 週 ---- */
+  function renderWeeks(){
+    var ul=document.getElementById('weeks'); ul.innerHTML='';
+    WEEKS.forEach(function(w){
+      var li=document.createElement('li');
+      li.innerHTML='<span class="wk">'+w[0]+' '+w[1]+'</span><span class="wt">'+w[2]+'</span>';
+      ul.appendChild(li);
+    });
+  }
+
+  function renderAll(){renderEntries();renderCal();renderAgenda();}
+
+  /* ---- 操作 ---- */
+  document.getElementById('add').addEventListener('click',function(){
+    var ti=+sel.value; var dv=dateInput.value;
+    if(!dv){dateInput.focus();return;}
+    entries.push({id:seq++,ti:ti,date:dv});
+    renderAll();
+  });
+  document.getElementById('today').addEventListener('click',function(){dateInput.value=ymd(TODAY);});
+  document.getElementById('clear').addEventListener('click',function(){entries=[];renderAll();});
+  document.getElementById('prev').addEventListener('click',function(){
+    view.m--; if(view.m<0){view.m=11;view.y--;} renderCal();
+  });
+  document.getElementById('next').addEventListener('click',function(){
+    view.m++; if(view.m>11){view.m=0;view.y++;} renderCal();
+  });
+
+  /* ---- コピー ---- */
+  document.getElementById('copy').addEventListener('click',function(){
+    var evs=buildEvents().filter(function(ev){return ev.type==='review';});
+    evs.sort(function(a,b){return a.date-b.date;});
+    var lines=['【簿記2級 復習予定】'];
+    if(!evs.length){lines.push('（学習ログがありません）');}
+    evs.forEach(function(ev){
+      lines.push(ev.date.getFullYear()+'/'+jdate(ev.date)+' '+ev.topic+'（'+ev.label+'）');
+    });
+    var txt=lines.join('\n');
+    var msg=document.getElementById('copymsg');
+    function ok(){msg.textContent='コピーしました';setTimeout(function(){msg.textContent='';},2000);}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fallback);}
+      else{fallback();}
+    }catch(e){fallback();}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');ok();}catch(e){msg.textContent='コピー失敗。手動で選択してください';}
+      document.body.removeChild(ta);
+    }
+  });
+
+  renderWeeks(); renderAll();
+})();
+</script>
+</body>
+</html>

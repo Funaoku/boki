@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 部門別原価計算</title>
+<style>
+  :root {
+    --debit: #2563eb;
+    --credit: #dc2626;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --line: #e2e2dd;
+    --accent: #b45309;
+    --accent2: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; line-height: 1.8; color: #222; background: var(--bg); margin: 0; padding: 0; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 80px; }
+  header { background: var(--accent); color: #fff; padding: 28px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .9; font-size: .9rem; }
+  h2 { margin-top: 40px; padding: 8px 14px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 1.2rem; }
+  h3 { margin-top: 28px; color: var(--accent2); border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .debit { color: var(--debit); font-weight: 700; }
+  .credit { color: var(--credit); font-weight: 700; }
+  .legend { font-size: .85rem; margin: 4px 0 0; }
+  table.je { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  table.je th, table.je td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  table.je th { background: #f5ecdf; }
+  .col-debit { background: #eff5ff; }
+  .col-credit { background: #fef2f2; }
+  .point { background: #fffbe6; border-left: 5px solid #f1c40f; padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .warn { background: #fdecea; border-left: 5px solid var(--credit); padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .formula { background: #fff7ed; border: 1px dashed var(--accent); border-radius: 6px; padding: 10px 14px; font-weight: 600; margin: 10px 0; }
+  details { background: #f4f3f0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--accent2); }
+  details[open] summary { margin-bottom: 8px; }
+  .q-num { display: inline-block; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 8px; margin-right: 6px; font-size: .85rem; }
+  ul.tight { margin: 6px 0; }
+  .tag { font-size: .8rem; color: #888; }
+  /* 配賦表 */
+  table.alloc { border-collapse: collapse; width: 100%; margin: 12px 0; text-align: right; font-variant-numeric: tabular-nums; font-size:.92rem; }
+  table.alloc th, table.alloc td { border: 1px solid var(--line); padding: 7px 9px; }
+  table.alloc th { background: #f5ecdf; text-align: center; }
+  table.alloc td.lbl { text-align: left; background: #faf6f0; font-weight: 600; }
+  table.alloc .mfg { background:#fef3e7; }
+  table.alloc .svc { background:#eef4f3; }
+  table.alloc tr.total td { background:#fde6cf; font-weight:700; }
+  /* ステップ図 */
+  .steps { counter-reset: s; margin: 14px 0; }
+  .steps .st { background:#fff; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:6px; padding:10px 14px 10px 46px; margin:8px 0; position:relative; }
+  .steps .st::before { counter-increment:s; content: "STEP " counter(s); position:absolute; left:10px; top:10px; font-size:.7rem; font-weight:700; color:var(--accent2); writing-mode:vertical-rl; }
+  .steps .st b { color:var(--accent2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 部門別原価計算</h1>
+  <p>2026-06-18 / Week2 ②：製造間接費を「もっと正確に」配賦する</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>前回（個別原価計算）では、製造間接費を会社全体まとめて1つの配賦率で配った。
+    でも実際は「機械をたくさん使う部門」「手作業中心の部門」など性質が違う。
+    <strong>部門ごとに分けて配賦すれば、より正確な原価が出せる</strong> ——これが部門別原価計算。</p>
+    <p class="legend">対象は<strong>製造間接費だけ</strong>。直接費はもともと製品に直課できるので関係ない。</p>
+  </div>
+
+  <!-- ① 部門の種類 -->
+  <h2>① まず部門を2種類に分ける</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>部門</th><th>意味</th><th>例</th></tr>
+      <tr><td><strong>製造部門</strong></td><td>製品を直接つくる部門</td><td>切削部門、組立部門</td></tr>
+      <tr><td><strong>補助部門</strong></td><td>製造部門を手助けする部門（製品は直接作らない）</td><td>修繕部門、動力部門、工場事務部門</td></tr>
+    </table>
+    <div class="point">最終的に原価は製品へ行く。でも補助部門は製品を作らないので、
+    <strong>補助部門の費用はいったん製造部門に集めてから、製品へ配る</strong>。この“ひと手間”が部門別のキモ。</div>
+  </div>
+
+  <!-- ② 4ステップ -->
+  <h2>② 全体の流れ（4ステップ）</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="st"><b>第1次集計：部門個別費・部門共通費を各部門へ</b><br>
+        製造間接費を、まず全部門（製造＋補助）に割り当てる。
+        その部門専用の費用＝<b>部門個別費</b>はそのまま、共通の費用＝<b>部門共通費</b>は基準で配賦。</div>
+      <div class="st"><b>第2次集計：補助部門費を製造部門へ配賦</b><br>
+        補助部門に集まった費用を、製造部門へ配り直す。これで費用が製造部門だけに集まる。</div>
+      <div class="st"><b>製造部門費を製品（指図書）へ配賦</b><br>
+        製造部門ごとの配賦率を使って、各製品へ配賦。前回の個別原価計算につながる。</div>
+    </div>
+    <div class="warn">数字を追う表が <strong>「部門別配賦表」</strong>。タテに費目、ヨコに部門が並ぶ。
+    上から下へ「全部門 → 製造部門に集約 → 製品」と費用が降りてくるイメージ。</div>
+  </div>
+
+  <!-- ③ 補助部門費の配賦方法 -->
+  <h2>③ 補助部門費の配賦方法（直接配賦法 と 相互配賦法）</h2>
+  <div class="card">
+    <p>STEP2「補助部門費を製造部門へ」のやり方が2つある。ここが試験の論点。</p>
+    <table class="je">
+      <tr><th>方法</th><th>考え方</th></tr>
+      <tr><td><strong>直接配賦法</strong></td><td>補助部門どうしのやり取りは<strong>無視</strong>。補助部門費は製造部門にだけ配る。<span class="tag">計算がラク</span></td></tr>
+      <tr><td><strong>相互配賦法</strong></td><td>補助部門どうしのサービスのやり取りも<strong>考慮</strong>して配る。<span class="tag">より正確だが計算が複雑</span></td></tr>
+    </table>
+    <div class="point">まずは <strong>直接配賦法</strong> を確実に。「補助部門どうしは無視して、製造部門にだけ配る」とだけ覚えればOK。相互配賦法は2級では簡便法（1回だけ相互、2回目は直接）が中心。</div>
+  </div>
+
+  <!-- ④ 配賦表の例 -->
+  <h2>④ 部門別配賦表のイメージ（直接配賦法）</h2>
+  <div class="card">
+    <p>補助部門（修繕部）の費用 60,000 を、製造部門（切削・組立）に作業実績で配る例。</p>
+    <table class="alloc">
+      <tr><th class="lbl">費目／部門</th><th class="mfg">切削部門</th><th class="mfg">組立部門</th><th class="svc">修繕部門</th><th>合計</th></tr>
+      <tr><td class="lbl">部門費（第1次集計後）</td><td class="mfg">200,000</td><td class="mfg">140,000</td><td class="svc">60,000</td><td>400,000</td></tr>
+      <tr><td class="lbl">修繕部門費を配賦<br><span class="tag">(40,000:20,000で按分)</span></td><td class="mfg">+40,000</td><td class="mfg">+20,000</td><td class="svc">−60,000</td><td>0</td></tr>
+      <tr class="total"><td class="lbl">製造部門費 合計</td><td class="mfg">240,000</td><td class="mfg">160,000</td><td class="svc">0</td><td>400,000</td></tr>
+    </table>
+    <div class="point">ポイントは <strong>補助部門（修繕部門）が最後にゼロになる</strong>こと。
+    費用が全部、製造部門（切削・組立）に移ったサイン。あとはこの製造部門費を製品に配賦すれば完了。</div>
+  </div>
+
+  <!-- ⑤ 仕訳 -->
+  <h2>⑤ 仕訳の流れ</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>製造間接費を各部門へ（第1次）</td><td class="col-debit"><span class="debit">切削部門費／組立部門費／修繕部門費</span></td><td class="col-credit"><span class="credit">製造間接費</span></td></tr>
+      <tr><td>補助部門費を製造部門へ（第2次）</td><td class="col-debit"><span class="debit">切削部門費／組立部門費</span></td><td class="col-credit"><span class="credit">修繕部門費</span></td></tr>
+      <tr><td>製造部門費を製品へ配賦</td><td class="col-debit"><span class="debit">仕掛品</span></td><td class="col-credit"><span class="credit">切削部門費／組立部門費</span></td></tr>
+    </table>
+    <div class="point">最終的に <span class="debit">仕掛品</span> に集まるのは前回と同じ。
+    途中に「部門」というワンクッションが入っただけ。</div>
+  </div>
+
+  <!-- 確認テスト -->
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+
+  <details>
+    <summary><span class="q-num">問1</span>「製造部門」と「補助部門」の違いは？ 補助部門の例を1つ。</summary>
+    <p>製造部門＝製品を直接つくる部門。補助部門＝製造部門を手助けする部門（製品は直接作らない）。例：修繕部門・動力部門・工場事務部門など。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問2</span>部門別原価計算で、部門に分けて配賦するのは「製造間接費」「直接材料費」のどっち？</summary>
+    <p><strong>製造間接費</strong>。直接費は製品に直課できるので部門分けは不要。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問3</span>「直接配賦法」の特徴を一言で。</summary>
+    <p>補助部門どうしのサービスのやり取りは無視して、補助部門費を<strong>製造部門にだけ</strong>配賦する方法。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問4</span>配賦表で、計算が正しく進むと「補助部門」の金額は最後どうなる？</summary>
+    <p><strong>ゼロになる</strong>（費用がすべて製造部門に移ったため）。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問5</span>修繕部門費 90,000 を、切削:組立＝2:1 で配賦。それぞれの金額は？</summary>
+    <p>切削 ＝ 90,000 × 2/3 ＝ <strong>60,000</strong>／組立 ＝ 90,000 × 1/3 ＝ <strong>30,000</strong></p>
+  </details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+
+</div>
+</body>
+</html>

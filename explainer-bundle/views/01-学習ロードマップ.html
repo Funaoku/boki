@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/boki 学習ロードマップ</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#5c6675;
+    --line:#e3e7ee; --accent:#2f6f4f; --accent-soft:#e4f1ea;
+    --plan:#1f7a5a; --plan-soft:#e3f3ec;
+    --kogyo:#b45309; --kogyo-soft:#fdeede;
+    --shogyo:#3a5fa0; --shogyo-soft:#e6edf8;
+    --warn:#b5691b; --warn-soft:#fbeede;
+    --shadow:0 1px 3px rgba(20,30,50,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151c; --panel:#1a212c; --ink:#e7ecf3; --muted:#9aa6b5;
+    --line:#2a323f; --accent:#5fc28d; --accent-soft:#16302355;
+    --plan:#5fc28d; --plan-soft:#16302355;
+    --kogyo:#e0a866; --kogyo-soft:#3a2c1855;
+    --shogyo:#8db0e8; --shogyo-soft:#1b283f55;
+    --warn:#e0a866; --warn-soft:#3a2c1855;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 64px}
+  header.top h1{font-size:1.5rem;margin:0 0 6px}
+  header.top p{margin:0;color:var(--muted)}
+  .badge{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;
+         background:var(--accent-soft);color:var(--accent);font-weight:600;margin-bottom:10px}
+  h2{font-size:1.12rem;margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  .lead{color:var(--muted);margin:-4px 0 14px}
+  .note{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:12px 0 0;
+        font-size:.85rem;color:var(--ink)}
+
+  /* 全体像のミニ統計 */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:var(--shadow)}
+  .stat b{font-size:1.3rem;display:block;line-height:1.2}
+  .stat span{font-size:.78rem;color:var(--muted)}
+
+  /* reading path (週ごと) */
+  .path{list-style:none;margin:0;padding:0;position:relative}
+  .path::before{content:"";position:absolute;left:17px;top:14px;bottom:14px;width:2px;background:var(--line)}
+  .step{position:relative;padding:0 0 16px 48px}
+  .num{position:absolute;left:4px;top:0;width:30px;height:30px;border-radius:50%;
+       background:var(--plan);color:#fff;display:flex;align-items:center;justify-content:center;
+       font-weight:700;font-size:.8rem;box-shadow:var(--shadow)}
+  .step h3{margin:3px 0 4px;font-size:1rem}
+  .step h3 .span{font-size:.78rem;color:var(--muted);font-weight:400}
+  .step p{margin:0 0 6px;color:var(--muted);font-size:.9rem}
+  .links{display:flex;gap:6px;flex-wrap:wrap}
+  .lk{font-size:.8rem;text-decoration:none;border:1px solid var(--line);border-radius:7px;
+      padding:3px 9px;background:var(--panel);color:var(--ink)}
+  .lk:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .lk.k{border-left:3px solid var(--kogyo)} .lk.s{border-left:3px solid var(--shogyo)}
+  .lk.p{border-left:3px solid var(--plan)} .lk.b{border-left:3px solid var(--accent)}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+        box-shadow:var(--shadow);border-top:3px solid var(--line)}
+  .card.k{border-top-color:var(--kogyo)} .card.s{border-top-color:var(--shogyo)}
+  .card .ord{font-size:.7rem;font-weight:700;color:var(--muted)}
+  .card h3{margin:3px 0 3px;font-size:.98rem}
+  .card .file{font-size:.72rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+  .card p{margin:7px 0 0;color:var(--muted);font-size:.86rem}
+  .meta{margin-top:9px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .chip{font-size:.66rem;padding:1px 7px;border-radius:6px;background:var(--line);color:var(--muted)}
+  .chip.hi{background:var(--warn-soft);color:var(--warn)}
+  .open{display:inline-block;margin-top:9px;font-size:.8rem;font-weight:600;text-decoration:none;
+        color:var(--accent);border:1px solid var(--accent);border-radius:7px;padding:3px 10px}
+  .open:hover{background:var(--accent-soft)}
+
+  details{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+          padding:4px 14px;margin:8px 0;box-shadow:var(--shadow)}
+  summary{cursor:pointer;font-weight:600;padding:8px 0}
+  details[open]{padding-bottom:12px}
+  .rel{font-size:.78rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+       background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
+  .q{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+     padding:10px 14px;margin:8px 0;box-shadow:var(--shadow)}
+  .q b{display:block;margin-bottom:2px}
+  .q span{color:var(--muted);font-size:.88rem}
+  .risk{border-left-color:var(--warn)}
+  footer{margin-top:34px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px}
+  .src{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">学習ロードマップ・ビュー</span>
+    <h1>📚 /boki — 簿記2級 学習教材フォルダ</h1>
+    <p>2ヶ月で簿記2級合格を目指す資料置き場。<b>学習計画（study_plan）</b>を背骨に、3級復習＋工業7論点＋商業11論点のノートがそろいました。</p>
+  </header>
+
+  <p class="note">💡 各「本文を開く →」やリンクを押すと、この枠が元のノート本文に切り替わります。ロードマップに戻るには右上の「学習ロードマップ」タブをもう一度クリック。</p>
+
+  <h2>① まず全体像</h2>
+  <p class="lead">役割は2種類。「いつ・何を」を決める<b>計画</b>と、「その論点の中身」を説明する<b>解説ノート</b>。ノートは大きく<span style="color:var(--kogyo);font-weight:700">工業簿記</span>と<span style="color:var(--shogyo);font-weight:700">商業簿記</span>の2系統。</p>
+  <div class="stats">
+    <div class="stat"><b>1</b><span>学習計画</span></div>
+    <div class="stat"><b>1</b><span>3級復習</span></div>
+    <div class="stat"><b>7</b><span>工業ノート</span></div>
+    <div class="stat"><b>11</b><span>商業ノート</span></div>
+  </div>
+  <div class="links" style="margin-top:10px">
+    <a class="lk p" href="../../study_plan.html">学習計画</a>
+    <a class="lk b" href="../../index.html">フォルダのもくじ index.html</a>
+    <a class="lk b" href="../../3kyu_review.html">3級 復習</a>
+  </div>
+
+  <h2>② 読む順 ＝ 学習計画の8週間</h2>
+  <p class="lead">学習計画がそのまま読む順番。各週で扱うノートを並べました。工業を先に安定させ、商業を並走、最後に総まとめ＆演習。</p>
+  <ol class="path">
+    <li class="step"><div class="num">W1</div>
+      <h3>3級総復習 ＋ 工業スタート <span class="span">6/16〜6/22</span></h3>
+      <p>3級の決算整理を固め、工業の入門と費目別へ。「お金の流れの図」を描けるように。</p>
+      <div class="links">
+        <a class="lk b" href="../../3kyu_review.html">3級復習</a>
+        <a class="lk k" href="../../kogyo_intro.html">工業入門</a>
+        <a class="lk k" href="../../kogyo_himokubetsu.html">費目別</a>
+      </div></li>
+    <li class="step"><div class="num">W2</div>
+      <h3>商業 前半 ＋ 工業 個別・部門別 <span class="span">6/23〜6/29</span></h3>
+      <p>商業の入口（商品売買・手形・固定資産）。工業は個別原価から部門別へ。</p>
+      <div class="links">
+        <a class="lk s" href="../../shogyo_shohin.html">商品売買</a>
+        <a class="lk s" href="../../shogyo_tegata.html">手形</a>
+        <a class="lk s" href="../../shogyo_kotei.html">固定資産</a>
+        <a class="lk k" href="../../kogyo_kobetsu.html">個別原価</a>
+        <a class="lk k" href="../../kogyo_bumonbetsu.html">部門別</a>
+      </div></li>
+    <li class="step"><div class="num">W3</div>
+      <h3>商業 中盤 ＋ 工業 総合原価 <span class="span">6/30〜7/6</span></h3>
+      <p>有価証券・引当金・株式会社会計。工業は総合原価（月末仕掛品がヤマ）。</p>
+      <div class="links">
+        <a class="lk s" href="../../shogyo_yukashoken.html">有価証券</a>
+        <a class="lk s" href="../../shogyo_hikiate.html">引当金</a>
+        <a class="lk s" href="../../shogyo_junshisan.html">株式会社会計</a>
+        <a class="lk k" href="../../kogyo_sogo.html">総合原価</a>
+      </div></li>
+    <li class="step"><div class="num">W4</div>
+      <h3>商業 後半 ＋ 工業 標準原価 <span class="span">7/7〜7/13</span></h3>
+      <p>税効果・外貨・本支店。工業は標準原価の差異分析（ボックス図／シュラッター図）。</p>
+      <div class="links">
+        <a class="lk s" href="../../shogyo_zeikoka.html">税効果</a>
+        <a class="lk s" href="../../shogyo_gaika.html">外貨建</a>
+        <a class="lk s" href="../../shogyo_honshiten.html">本支店</a>
+        <a class="lk k" href="../../kogyo_hyojun.html">標準原価</a>
+      </div></li>
+    <li class="step"><div class="num">W5</div>
+      <h3>連結会計 ＋ 工業 直接原価 <span class="span">7/14〜7/20</span></h3>
+      <p>商業の山場・連結（基本だけ）。工業は直接原価計算・CVP（損益分岐点）。</p>
+      <div class="links">
+        <a class="lk s" href="../../shogyo_renketsu.html">連結会計</a>
+        <a class="lk k" href="../../kogyo_chokusetsu.html">直接原価・CVP</a>
+      </div></li>
+    <li class="step"><div class="num">W6</div>
+      <h3>総復習・弱点補強 <span class="span">7/21〜7/27</span></h3>
+      <p>問題集2周目。各論点の決算整理が集まる「財務諸表・精算表」で総合問題に慣れる。</p>
+      <div class="links">
+        <a class="lk s" href="../../shogyo_zaimu.html">財務諸表・精算表</a>
+      </div></li>
+    <li class="step"><div class="num">W7</div>
+      <h3>本番形式の演習 <span class="span">7/28〜8/3</span></h3>
+      <p>予想問題・模試を本番と同じ90分で。時間配分は工業→第1問仕訳→第2・3問。</p>
+      <div class="links">
+        <a class="lk p" href="../../study_plan.html">計画の時間配分を見る</a>
+      </div></li>
+    <li class="step"><div class="num">W8</div>
+      <h3>仕上げ ＆ 受験 🎉 <span class="span">8/4〜8/10</span></h3>
+      <p>間違えた問題だけ総ざらい→ネット試験を予約して受験。</p>
+      <div class="links">
+        <a class="lk p" href="../../study_plan.html">受験までの流れ</a>
+      </div></li>
+  </ol>
+
+  <h2>③ 工業簿記の教材（7枚・学習順）</h2>
+  <p class="lead">パターンが決まっていて<b>得点源</b>になりやすい。入門の勘定連絡図を土台に積み上がる。</p>
+  <div class="cards">
+    <div class="card k"><div class="ord">工業 ①</div><h3>入門</h3><div class="file">kogyo_intro.html</div>
+      <p>原価の3要素×直接/間接、勘定連絡図。すべての起点。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../kogyo_intro.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ②</div><h3>費目別計算</h3><div class="file">kogyo_himokubetsu.html</div>
+      <p>材料費・労務費・経費を直接/間接に分けて計算。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../kogyo_himokubetsu.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ③</div><h3>個別原価計算</h3><div class="file">kogyo_kobetsu.html</div>
+      <p>受注生産。直課と配賦で製品ごとに集計。配賦が山場。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../kogyo_kobetsu.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ④</div><h3>部門別原価計算</h3><div class="file">kogyo_bumonbetsu.html</div>
+      <p>製造間接費を部門ごとに集計・配賦。個別の発展。</p>
+      <div class="meta"><span class="chip">重要 中</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../kogyo_bumonbetsu.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ⑤</div><h3>総合原価計算</h3><div class="file">kogyo_sogo.html</div>
+      <p>大量生産。月末仕掛品の計算がヤマ。先入先出/平均。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../kogyo_sogo.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ⑥</div><h3>標準原価計算</h3><div class="file">kogyo_hyojun.html</div>
+      <p>標準と実際の差を分析。ボックス図／シュラッター図。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../kogyo_hyojun.html">本文を開く →</a></div>
+    <div class="card k"><div class="ord">工業 ⑦</div><h3>直接原価計算・CVP</h3><div class="file">kogyo_chokusetsu.html</div>
+      <p>変動費で考え、損益分岐点へ。意思決定に効く。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../kogyo_chokusetsu.html">本文を開く →</a></div>
+  </div>
+
+  <h2>④ 商業簿記の教材（11枚・学習順）</h2>
+  <p class="lead">配点60点の<b>主戦場</b>。各論点の決算整理が、最後に「財務諸表・精算表」へ集まる。</p>
+  <div class="cards">
+    <div class="card s"><div class="ord">商業 ①</div><h3>商品売買</h3><div class="file">shogyo_shohin.html</div>
+      <p>売上原価対立法、クレジット売掛金など。商業の入口。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_shohin.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ②</div><h3>手形・銀行勘定調整表</h3><div class="file">shogyo_tegata.html</div>
+      <p>手形・電子記録債権、残高のズレ合わせ。</p>
+      <div class="meta"><span class="chip">重要 中</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_tegata.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ③</div><h3>固定資産</h3><div class="file">shogyo_kotei.html</div>
+      <p>200%定率法、リース、売却・除却。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_kotei.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ④</div><h3>有価証券</h3><div class="file">shogyo_yukashoken.html</div>
+      <p>売買目的・満期保有・子会社株式などの評価。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_yukashoken.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑤</div><h3>引当金</h3><div class="file">shogyo_hikiate.html</div>
+      <p>貸倒・賞与・退職給付・修繕。決算整理の要。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_hikiate.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑥</div><h3>株式会社会計（純資産）</h3><div class="file">shogyo_junshisan.html</div>
+      <p>株式発行、剰余金の処分、純資産の各項目。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_junshisan.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑦</div><h3>税金・税効果会計</h3><div class="file">shogyo_zeikoka.html</div>
+      <p>消費税・法人税と、将来の税差を調整する税効果。</p>
+      <div class="meta"><span class="chip">重要 中</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../shogyo_zeikoka.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑧</div><h3>外貨建取引</h3><div class="file">shogyo_gaika.html</div>
+      <p>外貨の売買・決済、決算換算、為替差損益。</p>
+      <div class="meta"><span class="chip">重要 中</span><span class="chip">難 中</span></div>
+      <a class="open" href="../../shogyo_gaika.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑨</div><h3>本支店会計</h3><div class="file">shogyo_honshiten.html</div>
+      <p>本店・支店の取引、内部利益の控除、合併F/S。</p>
+      <div class="meta"><span class="chip">重要 中</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../shogyo_honshiten.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑩</div><h3>連結会計</h3><div class="file">shogyo_renketsu.html</div>
+      <p>山場。投資と資本の相殺、のれん等。基本だけでOK。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../shogyo_renketsu.html">本文を開く →</a></div>
+    <div class="card s"><div class="ord">商業 ⑪</div><h3>財務諸表・精算表</h3><div class="file">shogyo_zaimu.html</div>
+      <p>各論点の決算整理を集約して仕上げる総合問題。</p>
+      <div class="meta"><span class="chip hi">重要 高</span><span class="chip">難 高</span></div>
+      <a class="open" href="../../shogyo_zaimu.html">本文を開く →</a></div>
+  </div>
+
+  <h2>⑤ 資料どうしのつながり</h2>
+  <details open><summary>つながりを開く／閉じる</summary>
+    <ul class="tight">
+      <li><span class="rel">計画 ──含む──▸ 各ノート</span>　study_plan の各Weekが、どのノートを学ぶ時期かを決める。</li>
+      <li><span class="rel">3級復習 ──土台──▸ 工業入門・商品売買</span>　仕訳と決算の流れが両系統の前提。</li>
+      <li><span class="rel">工業：入門▸費目別▸個別▸部門別▸総合▸標準▸直接原価</span>　勘定連絡図を土台に一直線。</li>
+      <li><span class="rel">商業：各決算整理 ──集まる──▸ 財務諸表・精算表</span>　固定資産・引当金・税効果などが最後にここへ。</li>
+    </ul>
+  </details>
+
+  <h2>⑥ 次に自分に問うとよいこと</h2>
+  <div class="q"><b>Q. 弱点の「決算整理」は足りてる？</b>
+    <span>3級復習＋引当金＋財務諸表ノートで第3問の総合問題が安定するか確認。</span></div>
+  <div class="q"><b>Q. 工業と商業、どちらを優先して回す？</b>
+    <span>計画は「工業を得点源」。先に工業を安定させると気持ちが楽。</span></div>
+  <div class="q"><b>Q. ネット試験の受験日はいつ予約する？</b>
+    <span>日が決まると Week7-8 の演習量と逆算スケジュールが固まる。</span></div>
+
+  <h2>⑦ 気をつけたいこと（リスク）</h2>
+  <div class="q risk"><b>⚠ 速習プランで時間が足りない</b>
+    <span>計画は約96時間。論点が一気にそろった分、消化に時間がかかる。遅れたら受験日を後ろ倒しでOK。</span></div>
+  <div class="q risk"><b>⚠ 連結・税効果・本支店に時間を取られすぎる</b>
+    <span>難度が高く配点も読みにくい。基本だけ押さえ、確実な論点を優先。</span></div>
+  <div class="q risk"><b>⚠ インプット過多・演習不足</b>
+    <span>ノートがそろうと読むだけで満足しがち。「読むより手を動かす」で必ず問題を解く。</span></div>
+
+  <footer>
+    <b>出典（このビューが見ているフォルダ）</b>
+    <div class="src">
+      boki/study_plan.html ・ boki/index.html ・ boki/3kyu_review.html<br>
+      工業: kogyo_intro / himokubetsu / kobetsu / bumonbetsu / sogo / hyojun / chokusetsu .html<br>
+      商業: shohin / tegata / kotei / yukashoken / hikiate / junshisan / zeikoka / gaika / honshiten / renketsu / zaimu .html
+    </div>
+    <p>意味構造は core.yaml、見せ方は view.yaml に基づきます。別の見せ方（一覧テーブル／チェックリスト／用語集／FAQ）は左ペインのプロンプトから追加できます。</p>
+  </footer>
+</div>
+<script>
+  (function(){
+    function apply(){
+      var dark=/theme=dark/.test(location.hash);
+      var el=document.documentElement;
+      if(dark){el.setAttribute('data-theme','dark');}else{el.removeAttribute('data-theme');}
+    }
+    apply();
+    window.addEventListener('hashchange',apply);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 税金・税効果会計</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 税金・税効果会計</h1>
+  <p>2026-06-18 / Week4 ①：法人税・消費税と、税効果会計</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>会社が払う税金の処理（法人税・消費税）と、2級の難所のひとつ「税効果会計」を扱う。
+    税効果は最初はとっつきにくいが、目的を掴めばパターン化できる。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 法人税等</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>中間納付（仮払い）</td><td class="col-debit"><span class="debit">仮払法人税等</span></td><td class="col-credit"><span class="credit">当座預金</span></td></tr>
+      <tr><td>決算で確定</td><td class="col-debit"><span class="debit">法人税等</span></td><td class="col-credit"><span class="credit">仮払法人税等</span><br><span class="credit">未払法人税等</span></td></tr>
+    </table>
+    <div class="legend">中間で先に払った分（仮払）を差し引き、残りを未払で計上する。</div>
+  </div>
+
+  <h2>② 消費税（税抜方式）</h2>
+  <div class="card">
+    <p>払った消費税（仮払）と預かった消費税（仮受）を分けて記録し、決算で差額を納付。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>仕入時（本体100・税10）</td><td class="col-debit"><span class="debit">仕入</span> 100<br><span class="debit">仮払消費税</span> 10</td><td class="col-credit"><span class="credit">買掛金</span> 110</td></tr>
+      <tr><td>売上時（本体200・税20）</td><td class="col-debit"><span class="debit">売掛金</span> 220</td><td class="col-credit"><span class="credit">売上</span> 200<br><span class="credit">仮受消費税</span> 20</td></tr>
+      <tr><td>決算（差額を納付）</td><td class="col-debit"><span class="debit">仮受消費税</span> 20</td><td class="col-credit"><span class="credit">仮払消費税</span> 10<br><span class="credit">未払消費税</span> 10</td></tr>
+    </table>
+    <div class="point">仮受（預かった）− 仮払（払った）＝ 納める消費税。差額を未払消費税にする。</div>
+  </div>
+
+  <h2>③ 税効果会計</h2>
+  <div class="card">
+    <p><strong>目的：</strong>会計上の利益と、税金計算上の利益（課税所得）はズレることがある。
+    そのズレで生じる税金の「期ズレ」を調整して、利益と税金を対応させるのが税効果会計。</p>
+    <div class="formula">使う科目：繰延税金資産／繰延税金負債（B/S）、法人税等調整額（P/L）</div>
+    <h3>よくあるパターン（一時差異）</h3>
+    <ul class="tight">
+      <li>貸倒引当金の繰入超過（税務では認められず、今は税金が多い → 将来戻る）</li>
+      <li>減価償却の償却超過</li>
+      <li>その他有価証券の評価差額</li>
+    </ul>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>将来の税金減（資産計上）</td><td class="col-debit"><span class="debit">繰延税金資産</span></td><td class="col-credit"><span class="credit">法人税等調整額</span></td></tr>
+    </table>
+    <div class="warn">2級では「繰延税金資産が増えると法人税等調整額で利益が調整される」型を、仕訳パターンとして覚えるのが現実的。理屈は後からついてくる。
+    計算は <strong>一時差異 × 法定実効税率</strong>。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>消費税で、仮受消費税30・仮払消費税18。納める消費税はいくら？</summary><p>30 − 18 ＝ <strong>12（未払消費税）</strong></p></details>
+  <details><summary><span class="q-num">問2</span>中間納付した法人税は、決算までどの科目で持っておく？</summary><p>仮払法人税等。</p></details>
+  <details><summary><span class="q-num">問3</span>税効果会計で、P/Lに出てくる調整科目の名前は？</summary><p>法人税等調整額。</p></details>
+  <details><summary><span class="q-num">問4</span>一時差異200、実効税率30%。繰延税金資産はいくら？</summary><p>200 × 30% ＝ <strong>60</strong></p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 費目別計算 — 材料費・労務費・経費</title>
+<style>
+  :root {
+    --debit: #2563eb;
+    --credit: #dc2626;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --line: #e2e2dd;
+    --accent: #b45309;
+    --accent2: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; line-height: 1.8; color: #222; background: var(--bg); margin: 0; padding: 0; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 80px; }
+  header { background: var(--accent); color: #fff; padding: 28px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .9; font-size: .9rem; }
+  h2 { margin-top: 40px; padding: 8px 14px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 1.2rem; }
+  h3 { margin-top: 28px; color: var(--accent2); border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .debit { color: var(--debit); font-weight: 700; }
+  .credit { color: var(--credit); font-weight: 700; }
+  .legend { font-size: .85rem; margin: 4px 0 0; }
+  table.je { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  table.je th, table.je td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  table.je th { background: #f5ecdf; }
+  table.je td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-debit { background: #eff5ff; }
+  .col-credit { background: #fef2f2; }
+  .point { background: #fffbe6; border-left: 5px solid #f1c40f; padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .warn { background: #fdecea; border-left: 5px solid var(--credit); padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .formula { background: #fff7ed; border: 1px dashed var(--accent); border-radius: 6px; padding: 10px 14px; font-weight: 600; margin: 10px 0; }
+  details { background: #f4f3f0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--accent2); }
+  details[open] summary { margin-bottom: 8px; }
+  .q-num { display: inline-block; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 8px; margin-right: 6px; font-size: .85rem; }
+  ul.tight { margin: 6px 0; }
+  .tag { font-size: .8rem; color: #888; }
+  .split { display:flex; gap:14px; flex-wrap:wrap; }
+  .split > div { flex:1; min-width:230px; }
+  .chip { display:inline-block; background:#fef3e7; border:1px solid var(--accent); color:var(--accent2); border-radius:14px; padding:2px 10px; font-size:.8rem; font-weight:700; margin:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 費目別計算</h1>
+  <p>2026-06-17 / Week1 ③：材料費・労務費・経費を「いくらか」計算する</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>前回の流れ図 <strong>材料 → 仕掛品 → 製品 → 売上原価</strong> の、最初の「材料・労務・経費を消費する」ところを、<strong>金額でいくらになるか</strong>まで詰める回。</p>
+    <p>各費目に共通する考え方は1つだけ👇</p>
+    <div class="formula">消費額 ＝ 消費量 × 単価<br><span class="tag">この「単価をどう決めるか」が論点になる</span></div>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <!-- ① 材料費 -->
+  <h2>① 材料費</h2>
+  <div class="card">
+    <div class="formula">材料費 ＝ 消費数量 × 消費単価</div>
+    <h3>消費単価の決め方（同じ材料でも仕入値が違うとき）</h3>
+    <ul class="tight">
+      <li><strong>先入先出法</strong>：先に買ったものから先に使ったとみなす</li>
+      <li><strong>平均法</strong>：仕入れた材料の平均単価を使う（移動平均・総平均）</li>
+      <li><strong>予定価格法</strong>：あらかじめ決めた予定単価を使う（後で差異を出す）</li>
+    </ul>
+    <div class="point">3級の商品売買（先入先出法・平均法）と<strong>計算は同じ</strong>。出てくる場所が「商品」から「材料」に変わっただけ。</div>
+
+    <h3>直接材料費 と 間接材料費</h3>
+    <table class="je">
+      <tr><th>区分</th><th>例</th><th>振り替え先</th></tr>
+      <tr><td>直接材料費</td><td>製品の本体になる主要材料</td><td><span class="debit">仕掛品</span></td></tr>
+      <tr><td>間接材料費</td><td>補助材料・工場消耗品（ネジ、潤滑油など）</td><td><span class="debit">製造間接費</span></td></tr>
+    </table>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>材料を消費（直接＋間接）</td><td class="col-debit"><span class="debit">仕掛品</span> ×××<br><span class="debit">製造間接費</span> ×××</td><td class="col-credit"><span class="credit">材料</span> ×××</td></tr>
+    </table>
+
+    <h3>棚卸減耗（たなおろしげんもう）</h3>
+    <p>帳簿上の数量より、実際に数えた数量が少ないとき、その不足分のこと。</p>
+    <div class="formula">棚卸減耗 ＝ (帳簿数量 − 実地数量) × 単価</div>
+    <p>通常発生する範囲なら間接経費として <span class="debit">製造間接費</span> へ。</p>
+  </div>
+
+  <!-- ② 労務費 -->
+  <h2>② 労務費</h2>
+  <div class="card">
+    <div class="formula">労務費（消費賃金）＝ 作業時間 × 消費賃率</div>
+
+    <h3>直接工 と 間接工</h3>
+    <div class="split">
+      <div>
+        <span class="chip">直接工</span>
+        <p class="legend">製品を直接つくる人。作業時間で分ける：</p>
+        <ul class="tight">
+          <li><strong>直接作業時間</strong>→ 直接労務費 → <span class="debit">仕掛品</span></li>
+          <li>間接作業時間・手待時間 → 間接労務費 → <span class="debit">製造間接費</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="chip">間接工</span>
+        <p class="legend">修理・運搬など製品を直接作らない人。</p>
+        <ul class="tight">
+          <li>働いた分すべて <strong>間接労務費</strong> → <span class="debit">製造間接費</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn">ポイント：<strong>直接工でも、直接作業した時間だけが直接労務費</strong>。同じ人でも、機械の手入れをしていた時間などは間接労務費になる。</div>
+
+    <h3>賃金の「ズレ」に注意（未払賃金）</h3>
+    <p>給料の計算期間（例：前月21日〜当月20日）と、原価計算期間（当月1日〜末日）はズレる。
+    そのズレを調整するのが <strong>未払賃金</strong>。</p>
+    <div class="formula">当月の消費賃金 ＝ 当月支払額 − 前月末未払 + 当月末未払</div>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>直接工の賃金を消費</td><td class="col-debit"><span class="debit">仕掛品</span> ×××<br><span class="debit">製造間接費</span> ×××</td><td class="col-credit"><span class="credit">賃金</span> ×××</td></tr>
+    </table>
+  </div>
+
+  <!-- ③ 経費 -->
+  <h2>③ 経費</h2>
+  <div class="card">
+    <p>材料費・労務費<strong>以外</strong>すべて。金額の「つかみ方」で4種類に分かれる。</p>
+    <table class="je">
+      <tr><th>種類</th><th>意味</th><th>例</th></tr>
+      <tr><td>支払経費</td><td>支払額がそのまま当月分</td><td>外注加工賃、修繕費</td></tr>
+      <tr><td>月割経費</td><td>年・数か月分を月で割る</td><td>減価償却費、保険料、賃借料</td></tr>
+      <tr><td>測定経費</td><td>メーターで測った分</td><td>電気代、ガス代、水道代</td></tr>
+      <tr><td>発生経費</td><td>発生額をつかむ</td><td>棚卸減耗費</td></tr>
+    </table>
+
+    <h3>直接経費 と 間接経費</h3>
+    <ul class="tight">
+      <li><strong>直接経費</strong>（少数派）：外注加工賃、特許権使用料 → <span class="debit">仕掛品</span></li>
+      <li><strong>間接経費</strong>（大多数）：電気代・減価償却費など → <span class="debit">製造間接費</span></li>
+    </ul>
+    <div class="point">経費は<strong>ほとんどが間接経費</strong>。「直接経費は外注加工賃・特許権使用料の2つが代表」と覚えると速い。</div>
+  </div>
+
+  <!-- まとめ -->
+  <h2>📌 まとめ：3費目の行き先</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>費目</th><th>直接費の行き先</th><th>間接費の行き先</th></tr>
+      <tr><td>材料費</td><td><span class="debit">仕掛品</span></td><td><span class="debit">製造間接費</span></td></tr>
+      <tr><td>労務費</td><td><span class="debit">仕掛品</span></td><td><span class="debit">製造間接費</span></td></tr>
+      <tr><td>経費</td><td><span class="debit">仕掛品</span></td><td><span class="debit">製造間接費</span></td></tr>
+    </table>
+    <div class="point">結局どの費目も、<strong>直接費は仕掛品・間接費は製造間接費</strong>に集まる。
+    前回のマトリクス（6マス）と完全につながる。</div>
+  </div>
+
+  <!-- 確認テスト -->
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+
+  <details>
+    <summary><span class="q-num">問1</span>材料を当月 200kg 消費した。消費単価は @150円。直接材料費はいくら？</summary>
+    <p>200kg × 150円 ＝ <strong>30,000円</strong></p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問2</span>直接工の賃率 @1,200円。直接作業時間 100時間、間接作業時間 20時間。直接労務費と間接労務費は？</summary>
+    <p>直接労務費 ＝ 100h × 1,200 ＝ <strong>120,000円</strong>（→仕掛品）<br>
+    間接労務費 ＝ 20h × 1,200 ＝ <strong>24,000円</strong>（→製造間接費）</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問3</span>次の経費の種類は？ ①工場の電気代 ②機械の減価償却費 ③外注加工賃</summary>
+    <p>①測定経費　②月割経費　③支払経費</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問4</span>「外注加工賃」は直接経費・間接経費のどちら？ 振替先の科目も。</summary>
+    <p><strong>直接経費</strong>。振替先は <span class="debit">仕掛品</span>。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問5</span>帳簿数量 500個・実地数量 490個・単価@80円。棚卸減耗はいくら？</summary>
+    <p>(500 − 490) × 80 ＝ <strong>800円</strong></p>
+  </details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+
+</div>
+</body>
+</html>

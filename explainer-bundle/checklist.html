@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>簿記2級 合格チェックリスト</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#5c6675;
+    --line:#e3e7ee; --accent:#2f6f4f; --accent-soft:#e4f1ea;
+    --plan:#1f7a5a; --kogyo:#b45309; --kogyo-soft:#fdeede;
+    --shogyo:#3a5fa0; --shogyo-soft:#e6edf8;
+    --warn:#b5691b; --warn-soft:#fbeede; --done:#2f6f4f;
+    --shadow:0 1px 3px rgba(20,30,50,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151c; --panel:#1a212c; --ink:#e7ecf3; --muted:#9aa6b5;
+    --line:#2a323f; --accent:#5fc28d; --accent-soft:#16302355;
+    --plan:#5fc28d; --kogyo:#e0a866; --kogyo-soft:#3a2c1855;
+    --shogyo:#8db0e8; --shogyo-soft:#1b283f55;
+    --warn:#e0a866; --warn-soft:#3a2c1855; --done:#5fc28d;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  .wrap{max-width:880px;margin:0 auto;padding:26px 20px 64px}
+  .badge{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;
+         background:var(--accent-soft);color:var(--accent);font-weight:600;margin-bottom:10px}
+  h1{font-size:1.42rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 16px}
+
+  /* 進捗バー（iframe内のみ・保存しない） */
+  .progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;
+            border-bottom:1px solid var(--line);margin-bottom:8px}
+  .pbar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+  .pfill{height:100%;width:0;background:var(--done);transition:width .25s}
+  .pmeta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.85rem;color:var(--muted)}
+  .resetbtn{font-size:.78rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+            border-radius:7px;padding:3px 10px;cursor:pointer}
+  .resetbtn:hover{border-color:var(--accent)}
+
+  .group{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+         padding:6px 16px 14px;margin:16px 0;box-shadow:var(--shadow);border-top:3px solid var(--line)}
+  .group.k{border-top-color:var(--kogyo)} .group.s{border-top-color:var(--shogyo)}
+  .group.p{border-top-color:var(--plan)} .group.r{border-top-color:var(--warn)}
+  .group h2{font-size:1.05rem;margin:14px 0 2px;display:flex;align-items:center;gap:8px}
+  .gcount{font-size:.78rem;color:var(--muted);font-weight:400}
+  .ghint{color:var(--muted);font-size:.85rem;margin:2px 0 10px}
+
+  ul.cl{list-style:none;margin:0;padding:0}
+  li.item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  li.item:first-child{border-top:none}
+  li.item input{margin-top:3px;width:17px;height:17px;accent-color:var(--done);flex:0 0 auto;cursor:pointer}
+  .body{flex:1 1 auto;min-width:0}
+  .ttl{font-weight:600}
+  li.item.checked .ttl{text-decoration:line-through;color:var(--muted)}
+  .desc{color:var(--muted);font-size:.85rem;margin-top:1px}
+  .chips{margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .chip{font-size:.66rem;padding:1px 7px;border-radius:6px;background:var(--line);color:var(--muted);white-space:nowrap}
+  .chip.hi{background:var(--warn-soft);color:var(--warn)}
+  .chip.ord{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .open{font-size:.74rem;text-decoration:none;color:var(--accent);border:1px solid var(--accent);
+        border-radius:6px;padding:0 7px;line-height:1.7}
+  .open:hover{background:var(--accent-soft)}
+
+  .risk li.item input{accent-color:var(--warn)}
+  .callout{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:6px 0 0;font-size:.88rem}
+
+  h3.sec{font-size:1.02rem;margin:30px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line)}
+  .q{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+     padding:9px 13px;margin:7px 0;box-shadow:var(--shadow)}
+  .q b{display:block} .q span{color:var(--muted);font-size:.86rem}
+  .rel{font-size:.78rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+       background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
+  footer{margin-top:30px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:14px}
+  .src{font-family:ui-monospace,Consolas,monospace;font-size:.77rem;line-height:1.9}
+  .done-msg{color:var(--done);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">合格チェックリスト・ビュー</span>
+  <h1>✅ 簿記2級 合格チェックリスト</h1>
+  <p class="sub">学習計画の戦略と全論点を、つぶせる項目リストに。チェックは<strong>この枠の中だけ</strong>（保存はしません。閉じると戻ります）。色: <span style="color:var(--kogyo);font-weight:700">工業</span> / <span style="color:var(--shogyo);font-weight:700">商業</span>。</p>
+
+  <div class="progress">
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    <div class="pmeta">
+      <span id="ptext">0 / 0 完了（0%）</span>
+      <button class="resetbtn" id="reset" type="button">チェックを全部外す</button>
+    </div>
+    <div class="callout" id="donemsg" style="display:none">🎉 学習項目をすべてチェック！ あとは本番演習（W7-8）を回して受験予約を。</div>
+  </div>
+
+  <!-- 戦略 -->
+  <section class="group p">
+    <h2>🎯 まず方針を頭に入れる <span class="gcount"></span></h2>
+    <p class="ghint">出典: study_plan。合格ライン70点（商業60/工業40）。迷ったら計画に戻る。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">工業簿記を得点源にする</div>
+        <div class="desc">40点中35点を安定させ、商業で35点取れれば合格圏。</div>
+        <div class="chips"><span class="chip hi">最重要</span><a class="open" href="../../study_plan.html">計画</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">連結会計は深追いしない</div>
+        <div class="desc">難しく配点も読みにくい。基本だけ押さえ他を確実に。</div>
+        <div class="chips"><span class="chip">方針</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">「読む」より「手を動かす」</div>
+        <div class="desc">テキストは1〜2回。あとは問題集を回す。</div>
+        <div class="chips"><span class="chip">方針</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">ネット試験（CBT）を予約する方針を決める</div>
+        <div class="desc">随時受験・結果即時。仕上がり次第で予約。</div>
+        <div class="chips"><span class="chip">準備</span></div></div></li>
+    </ul>
+  </section>
+
+  <!-- 3級土台 -->
+  <section class="group">
+    <h2>🧱 3級の弱点を固める（土台） <span class="gcount"></span></h2>
+    <p class="ghint">出典: 3kyu_review。とくに決算整理まわり。ここが弱いと2級全体がつらい。読む順: W1。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">3級総復習（仕訳・試算表・精算表・決算の流れ）</div>
+        <div class="desc">弱点の決算整理を最優先で。工業・商業どちらの土台にもなる。</div>
+        <div class="chips"><span class="chip ord">読む順 W1</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../3kyu_review.html">本文</a></div></div></li>
+    </ul>
+  </section>
+
+  <!-- 工業 -->
+  <section class="group k">
+    <h2>🏭 工業簿記（得点源・7論点） <span class="gcount"></span></h2>
+    <p class="ghint">入門の勘定連絡図を土台に一直線。パターンが決まっていて稼ぎやすい。読む順: W1〜W5。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">① 入門（原価の分類・勘定連絡図）</div>
+        <div class="desc">3要素×直接/間接のマトリクスと流れの図。すべての起点。</div>
+        <div class="chips"><span class="chip ord">W1</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../kogyo_intro.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">② 費目別計算</div>
+        <div class="desc">材料費・労務費・経費を直接/間接に分けて計算。未払賃金のズレに注意。</div>
+        <div class="chips"><span class="chip ord">W1</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../kogyo_himokubetsu.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">③ 個別原価計算</div>
+        <div class="desc">直課と配賦で製品ごとに集計。製造間接費の配賦が山場。</div>
+        <div class="chips"><span class="chip ord">W2</span><span class="chip hi">重要 高</span><span class="chip">難 高</span><a class="open" href="../../kogyo_kobetsu.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">④ 部門別原価計算</div>
+        <div class="desc">製造間接費を部門ごとに集計・配賦。個別の発展。</div>
+        <div class="chips"><span class="chip ord">W2</span><span class="chip">重要 中</span><span class="chip">難 高</span><a class="open" href="../../kogyo_bumonbetsu.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑤ 総合原価計算</div>
+        <div class="desc">月末仕掛品の計算がヤマ。先入先出法と平均法を区別。</div>
+        <div class="chips"><span class="chip ord">W3</span><span class="chip hi">重要 高</span><span class="chip">難 高</span><a class="open" href="../../kogyo_sogo.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑥ 標準原価計算（差異分析）</div>
+        <div class="desc">ボックス図／シュラッター図を描けるかが勝負。</div>
+        <div class="chips"><span class="chip ord">W4</span><span class="chip hi">重要 高</span><span class="chip">難 高</span><a class="open" href="../../kogyo_hyojun.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑦ 直接原価計算・CVP分析</div>
+        <div class="desc">変動費で考え損益分岐点へ。意思決定に効く。</div>
+        <div class="chips"><span class="chip ord">W5</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../kogyo_chokusetsu.html">本文</a></div></div></li>
+    </ul>
+  </section>
+
+  <!-- 商業 -->
+  <section class="group s">
+    <h2>🏬 商業簿記（主戦場・11論点） <span class="gcount"></span></h2>
+    <p class="ghint">配点60点。各論点の決算整理が、最後に「財務諸表・精算表」へ集まる。読む順: W2〜W6。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">① 商品売買</div>
+        <div class="desc">売上原価対立法、クレジット売掛金など。商業の入口。</div>
+        <div class="chips"><span class="chip ord">W2</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../shogyo_shohin.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">② 手形・銀行勘定調整表</div>
+        <div class="desc">手形・電子記録債権、残高のズレ合わせ。</div>
+        <div class="chips"><span class="chip ord">W2</span><span class="chip">重要 中</span><span class="chip">難 中</span><a class="open" href="../../shogyo_tegata.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">③ 固定資産</div>
+        <div class="desc">200%定率法、リース、売却・除却。</div>
+        <div class="chips"><span class="chip ord">W2</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../shogyo_kotei.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">④ 有価証券</div>
+        <div class="desc">売買目的・満期保有・子会社株式などの評価。</div>
+        <div class="chips"><span class="chip ord">W3</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../shogyo_yukashoken.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑤ 引当金</div>
+        <div class="desc">貸倒・賞与・退職給付・修繕。決算整理の要。</div>
+        <div class="chips"><span class="chip ord">W3</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../shogyo_hikiate.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑥ 株式会社会計（純資産）</div>
+        <div class="desc">株式発行、剰余金の処分、純資産の各項目。</div>
+        <div class="chips"><span class="chip ord">W3</span><span class="chip hi">重要 高</span><span class="chip">難 中</span><a class="open" href="../../shogyo_junshisan.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑦ 税金・税効果会計</div>
+        <div class="desc">消費税・法人税と、将来の税差を調整する税効果。</div>
+        <div class="chips"><span class="chip ord">W4</span><span class="chip">重要 中</span><span class="chip">難 高</span><a class="open" href="../../shogyo_zeikoka.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑧ 外貨建取引</div>
+        <div class="desc">外貨の売買・決済、決算換算、為替差損益。</div>
+        <div class="chips"><span class="chip ord">W4</span><span class="chip">重要 中</span><span class="chip">難 中</span><a class="open" href="../../shogyo_gaika.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑨ 本支店会計</div>
+        <div class="desc">本店・支店の取引、内部利益の控除、合併F/S。</div>
+        <div class="chips"><span class="chip ord">W4</span><span class="chip">重要 中</span><span class="chip">難 高</span><a class="open" href="../../shogyo_honshiten.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑩ 連結会計（山場・基本だけ）</div>
+        <div class="desc">投資と資本の相殺、のれん等。完璧を目指さない。</div>
+        <div class="chips"><span class="chip ord">W5</span><span class="chip hi">重要 高</span><span class="chip">難 高</span><a class="open" href="../../shogyo_renketsu.html">本文</a></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">⑪ 財務諸表・精算表（総まとめ）</div>
+        <div class="desc">各論点の決算整理を集約して仕上げる総合問題（第3問）。</div>
+        <div class="chips"><span class="chip ord">W6</span><span class="chip hi">重要 高</span><span class="chip">難 高</span><a class="open" href="../../shogyo_zaimu.html">本文</a></div></div></li>
+    </ul>
+  </section>
+
+  <!-- 演習・受験 -->
+  <section class="group p">
+    <h2>🏁 演習 ＆ 受験 <span class="gcount"></span></h2>
+    <p class="ghint">読む順: W7〜W8。インプットがそろったら、ここからが本番。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">予想問題・模試を本番と同じ90分で解く（週2〜3回）</div>
+        <div class="desc">時間配分: 工業(第4・5問)→第1問仕訳→第2・3問。</div>
+        <div class="chips"><span class="chip ord">W7</span><span class="chip hi">重要 高</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">間違えた問題を全部解き直す</div>
+        <div class="desc">直前に各論点の仕訳パターンを総点検。</div>
+        <div class="chips"><span class="chip ord">W8</span><span class="chip hi">重要 高</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">ネット試験を予約して受験 🎉</div>
+        <div class="desc">不合格でも短期で再受験できる。</div>
+        <div class="chips"><span class="chip ord">W8</span><span class="chip hi">最重要</span><a class="open" href="../../study_plan.html">計画</a></div></div></li>
+    </ul>
+  </section>
+
+  <!-- リスク（チェック=対策を意識した） -->
+  <section class="group r risk">
+    <h2>⚠ 気をつけること（対策を意識したらチェック） <span class="gcount"></span></h2>
+    <p class="ghint">これは「やった/やってない」ではなく、注意を意識できたかの確認用。</p>
+    <ul class="cl">
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">速習プランで時間が足りない</div>
+        <div class="desc">計画は約96時間（標準150〜250時間）。遅れたら受験日を後ろ倒しでOK。</div>
+        <div class="chips"><span class="chip hi">中リスク</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">連結・税効果・本支店に時間を取られすぎる</div>
+        <div class="desc">難度が高く配点も読みにくい。基本だけ押さえ確実な論点を優先。</div>
+        <div class="chips"><span class="chip hi">中リスク</span></div></div></li>
+      <li class="item"><input type="checkbox"><div class="body">
+        <div class="ttl">インプット過多・演習不足</div>
+        <div class="desc">ノートがそろうと読むだけで満足しがち。必ず問題を解く。</div>
+        <div class="chips"><span class="chip hi">中リスク</span></div></div></li>
+    </ul>
+  </section>
+
+  <h3 class="sec">🔗 関係性（つながり）</h3>
+  <ul class="tight">
+    <li><span class="rel">計画 ──含む──▸ 各論点</span>　各Weekがどの論点をいつ学ぶかを決める。</li>
+    <li><span class="rel">3級復習 ──土台──▸ 工業入門・商品売買</span>　仕訳と決算の流れが両系統の前提。</li>
+    <li><span class="rel">工業：入門▸費目別▸個別▸部門別▸総合▸標準▸直接原価</span>　一直線に積み上がる。</li>
+    <li><span class="rel">商業の各決算整理 ──集まる──▸ 財務諸表・精算表</span>　最後にここで総合問題になる。</li>
+  </ul>
+
+  <h3 class="sec">📖 次に読むべき箇所</h3>
+  <ul class="tight">
+    <li>まだ手つかずなら → <a class="open" href="../../3kyu_review.html">3級復習</a> と <a class="open" href="../../kogyo_intro.html">工業入門</a> から。</li>
+    <li>工業が一巡したら → 商業の <a class="open" href="../../shogyo_shohin.html">商品売買</a> へ。</li>
+    <li>仕上げ前に → <a class="open" href="../../shogyo_zaimu.html">財務諸表・精算表</a> で総合問題の形に慣れる。</li>
+  </ul>
+
+  <h3 class="sec">❓ 次に自分やAIへ問うとよいこと</h3>
+  <div class="q"><b>弱点の「決算整理」は足りてる？</b><span>3級復習＋引当金＋財務諸表ノートで第3問が安定するか。</span></div>
+  <div class="q"><b>工業と商業、どちらを優先して回す？</b><span>計画は「工業を得点源」。先に工業を安定させると楽。</span></div>
+  <div class="q"><b>ネット試験の受験日はいつ予約する？</b><span>日が決まると W7-8 の演習量と逆算が固まる。</span></div>
+
+  <footer>
+    <b>出典（source references）</b>
+    <div class="src">
+      boki/study_plan.html ・ boki/3kyu_review.html<br>
+      工業: kogyo_intro / himokubetsu / kobetsu / bumonbetsu / sogo / hyojun / chokusetsu .html<br>
+      商業: shohin / tegata / kotei / yukashoken / hikiate / junshisan / zeikoka / gaika / honshiten / renketsu / zaimu .html
+    </div>
+    <p>意味構造は core.yaml、見せ方は view.yaml に基づく追加ビューです。チェック状態はこの枠内のみで、保存されません。</p>
+  </footer>
+</div>
+
+<script>
+  (function(){
+    // テーマ（#theme=dark を読む）
+    function applyTheme(){
+      var dark=/theme=dark/.test(location.hash);
+      var el=document.documentElement;
+      if(dark){el.setAttribute('data-theme','dark');}else{el.removeAttribute('data-theme');}
+    }
+    applyTheme();
+    window.addEventListener('hashchange',applyTheme);
+
+    // 進捗（学習項目のみカウント。リスク群は対象外）
+    var learnBoxes=[];
+    document.querySelectorAll('section.group').forEach(function(sec){
+      if(sec.classList.contains('risk')) return;
+      sec.querySelectorAll('input[type=checkbox]').forEach(function(b){learnBoxes.push(b);});
+    });
+    var fill=document.getElementById('pfill');
+    var text=document.getElementById('ptext');
+    var donemsg=document.getElementById('donemsg');
+
+    function updateGroupCounts(){
+      document.querySelectorAll('section.group').forEach(function(sec){
+        var boxes=sec.querySelectorAll('input[type=checkbox]');
+        var done=0; boxes.forEach(function(b){if(b.checked)done++;});
+        var span=sec.querySelector('.gcount');
+        if(span) span.textContent='('+done+'/'+boxes.length+')';
+      });
+    }
+    function update(){
+      var done=0; learnBoxes.forEach(function(b){if(b.checked)done++;});
+      var total=learnBoxes.length;
+      var pct=total?Math.round(done/total*100):0;
+      fill.style.width=pct+'%';
+      text.textContent=done+' / '+total+' 完了（'+pct+'%）';
+      donemsg.style.display=(done===total&&total>0)?'block':'none';
+      updateGroupCounts();
+    }
+    document.querySelectorAll('li.item').forEach(function(li){
+      var box=li.querySelector('input[type=checkbox]');
+      box.addEventListener('change',function(){
+        li.classList.toggle('checked',box.checked);
+        update();
+      });
+    });
+    document.getElementById('reset').addEventListener('click',function(){
+      document.querySelectorAll('li.item').forEach(function(li){
+        var box=li.querySelector('input[type=checkbox]');
+        box.checked=false; li.classList.remove('checked');
+      });
+      update();
+    });
+    update();
+  })();
+</script>
+</body>
+</html>

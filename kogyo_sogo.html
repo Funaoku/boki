@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 総合原価計算</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#b45309; --accent2:#92400e; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#f5ecdf; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#fff7ed; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f4f3f0; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+  table.box { border-collapse:collapse; width:100%; margin:12px 0; text-align:right; font-variant-numeric:tabular-nums; font-size:.92rem; }
+  table.box th, table.box td { border:1px solid var(--line); padding:7px 9px; }
+  table.box th { background:#f5ecdf; text-align:center; }
+  table.box td.lbl { text-align:left; background:#faf6f0; font-weight:600; }
+  table.box tr.total td { background:#fde6cf; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 総合原価計算</h1>
+  <p>2026-06-18 / Week3 ①：同じものを大量生産するときの原価計算</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>個別原価計算が「オーダーメイド（注文ごと）」なら、総合原価計算は <strong>「同じ製品を大量生産」</strong> するときの方法。
+    1個ずつ追えないので、<strong>1か月分の原価をまとめて作った数で割って、平均単価を出す</strong>。</p>
+    <div class="formula">完成品単位原価 ＝ 当月の製造原価 ÷ 完成品数量（ざっくり言うと）</div>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 最大のヤマ：月末仕掛品の評価</h2>
+  <div class="card">
+    <p>1か月の原価には「完成した分」と「まだ作りかけの分（月末仕掛品）」が混ざっている。
+    これを分けるのが総合原価計算の核心。</p>
+    <div class="formula">当月の原価 ＝ 完成品の原価 ＋ 月末仕掛品の原価<br>（月初仕掛品があれば足して考える）</div>
+    <div class="point">考え方は「ボックス図」を描くこと。左に<strong>投入（月初＋当月投入）</strong>、右に<strong>産出（完成＋月末）</strong>を並べ、原価を割り振る。</div>
+  </div>
+
+  <h2>② カギ：材料費と加工費を分けて計算</h2>
+  <div class="card">
+    <p>原価を2グループに分ける。理由は「進み具合」の捉え方が違うから。</p>
+    <table class="je">
+      <tr><th>区分</th><th>中身</th><th>投入のタイミング</th></tr>
+      <tr><td>直接材料費</td><td>材料代</td><td>普通<strong>最初に全部投入</strong>（作り始めに材料を入れる）</td></tr>
+      <tr><td>加工費</td><td>労務費＋製造間接費</td><td>作業が<strong>進むにつれて発生</strong></td></tr>
+    </table>
+    <h3>完成品換算量（かんさんりょう）</h3>
+    <p>加工費は進み具合で考える。月末仕掛品が「数量×加工進捗度」で何個分かに直す。</p>
+    <div class="formula">完成品換算量 ＝ 仕掛品の数量 × 加工進捗度</div>
+    <p class="legend">例：100個が50%まで完成 → 加工費の計算上は「50個分」とみなす。<br>
+    一方、材料は最初に全部入っているので、月末仕掛品100個は<strong>材料費では100個分</strong>でカウント。</p>
+    <div class="warn">ここが最頻出の引っかけ。<strong>材料費は数量そのまま／加工費は換算量（進捗度をかける）</strong>。必ず別々に計算する。</div>
+  </div>
+
+  <h2>③ 月末仕掛品の2つの計算方法</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>方法</th><th>考え方</th></tr>
+      <tr><td><strong>平均法</strong></td><td>月初仕掛品と当月投入を<strong>ごちゃ混ぜ</strong>にして平均単価を出す</td></tr>
+      <tr><td><strong>先入先出法</strong></td><td>月初仕掛品から先に完成したとみなす。月末仕掛品は<strong>当月投入分</strong>から計算</td></tr>
+    </table>
+    <div class="point">3級・材料費でやった先入先出法・平均法と発想は同じ。「古いものから先に出ていく」か「ならして平均」か。</div>
+  </div>
+
+  <h2>④ ボックス図の例（平均法・材料費）</h2>
+  <div class="card">
+    <p>月初仕掛品 材料費 10,000円(200個)・当月投入 材料費 50,000円(800個)、完成品 700個・月末仕掛品 300個。</p>
+    <table class="box">
+      <tr><th class="lbl">投入</th><th>数量</th><th>金額</th><th class="lbl">産出</th><th>数量</th></tr>
+      <tr><td class="lbl">月初</td><td>200</td><td>10,000</td><td class="lbl">完成</td><td>700</td></tr>
+      <tr><td class="lbl">当月</td><td>800</td><td>50,000</td><td class="lbl">月末</td><td>300</td></tr>
+      <tr class="total"><td class="lbl">計</td><td>1,000</td><td>60,000</td><td class="lbl">計</td><td>1,000</td></tr>
+    </table>
+    <div class="formula">平均単価 ＝ 60,000 ÷ 1,000個 ＝ @60円<br>月末仕掛品(材料費) ＝ @60 × 300個 ＝ 18,000円<br>完成品(材料費) ＝ 60,000 − 18,000 ＝ 42,000円</div>
+    <p class="legend">※ 加工費も同じ要領で、ただし数量は「完成品換算量」を使って計算する。</p>
+  </div>
+
+  <h2>⑤ 総合原価計算の種類（ざっくり）</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>種類</th><th>こんなとき</th></tr>
+      <tr><td>単純総合原価計算</td><td>1種類の製品を作る</td></tr>
+      <tr><td>工程別総合原価計算</td><td>複数の工程を順に通す（第1工程→第2工程）</td></tr>
+      <tr><td>組別総合原価計算</td><td>違う種類（組）の製品を作る</td></tr>
+      <tr><td>等級別総合原価計算</td><td>同種だがサイズ等が違う（等級）製品</td></tr>
+    </table>
+    <div class="point">まずは<strong>単純総合原価計算</strong>のボックス図を完璧に。他は「投入のされ方が違うだけ」で土台は同じ。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>総合原価計算は、個別原価計算と違ってどんな生産形態で使う？</summary><p>同じ製品を大量生産する形態。</p></details>
+  <details><summary><span class="q-num">問2</span>月末仕掛品の計算で、材料費と加工費を分ける理由は？</summary><p>材料は最初に全部投入されるが、加工費は作業の進み具合で発生するため、数量の捉え方（換算量を使うか)が違うから。</p></details>
+  <details><summary><span class="q-num">問3</span>月末仕掛品 400個・加工進捗度 25%。加工費計算上の完成品換算量は何個分？</summary><p>400 × 25% ＝ <strong>100個分</strong></p></details>
+  <details><summary><span class="q-num">問4</span>材料費 80,000円・総数量 1,000個（平均法）。月末仕掛品 200個の材料費は？</summary><p>@80 × 200 ＝ <strong>16,000円</strong></p></details>
+  <details><summary><span class="q-num">問5</span>「月初仕掛品から先に完成したとみなす」のはどの方法？</summary><p>先入先出法。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

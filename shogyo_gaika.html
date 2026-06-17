@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 外貨建取引</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 外貨建取引</h1>
+  <p>2026-06-18 / Week4 ②：ドル建てなどの取引と為替差損益</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>外貨（ドルなど）建ての取引は、いつのレートで円に直すかがポイント。
+    レートが動くと差額（為替差損益）が出る。タイミングごとのレートを押さえれば解ける。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 使うレートの基本ルール</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>タイミング</th><th>使うレート</th></tr>
+      <tr><td>取引時（仕入・売上）</td><td>取引日のレート</td></tr>
+      <tr><td>決済時（入金・支払）</td><td>決済日のレート</td></tr>
+      <tr><td>決算時（売掛金・買掛金が残っている）</td><td>決算日のレート（CR）に換算替え</td></tr>
+    </table>
+    <div class="point">「お金や債権・債務（貨幣項目）は、その時々のレートで円換算し直す」が原則。差が出たら為替差損益。</div>
+  </div>
+
+  <h2>② 取引〜決済の流れ（例）</h2>
+  <div class="card">
+    <p>1ドル＝100円のとき、商品10ドルを掛けで仕入れ。後日1ドル＝105円で支払い。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>仕入時（@100）</td><td class="col-debit"><span class="debit">仕入</span> 1,000</td><td class="col-credit"><span class="credit">買掛金</span> 1,000</td></tr>
+      <tr><td>決済時（@105）</td><td class="col-debit"><span class="debit">買掛金</span> 1,000<br><span class="debit">為替差損益</span> 50</td><td class="col-credit"><span class="credit">当座預金</span> 1,050</td></tr>
+    </table>
+    <div class="legend">円安（100→105）で、ドルの支払いに余分に円がかかった → 為替差損（損）。</div>
+  </div>
+
+  <h2>③ 決算時の換算替え</h2>
+  <div class="card">
+    <p>決算日に外貨建ての売掛金・買掛金が残っていたら、決算日レートで換算し直す。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>買掛金が円安で増えた</td><td class="col-debit"><span class="debit">為替差損益</span></td><td class="col-credit"><span class="credit">買掛金</span></td></tr>
+      <tr><td>売掛金が円安で増えた</td><td class="col-debit"><span class="debit">売掛金</span></td><td class="col-credit"><span class="credit">為替差損益</span></td></tr>
+    </table>
+    <div class="warn">為替予約（予約レートで固定）が付くと話が変わるが、まずは基本の「取引日・決済日・決算日の3レート」を確実に。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>決算日に残っている外貨建ての売掛金は、どのレートで換算し直す？</summary><p>決算日のレート。</p></details>
+  <details><summary><span class="q-num">問2</span>10ドルの買掛金。仕入時@100→決済時@108。為替差損益はいくら、損益どっち？</summary><p>(108−100)×10 ＝ 80円の<strong>為替差損</strong>（円安で支払い増）。</p></details>
+  <details><summary><span class="q-num">問3</span>差額が出たときに使う科目名は？</summary><p>為替差損益。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

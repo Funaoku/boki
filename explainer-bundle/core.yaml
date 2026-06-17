@@ -1,0 +1,424 @@
+version: core/v1
+
+target:
+  type: document
+  title: "簿記2級 学習教材フォルダ /boki"
+  summary: >-
+    社会人1年目の学習者が簿記2級合格を目指して貯めている学習資料フォルダ。
+    8週間の学習計画（study_plan.html）を背骨に、3級の弱点復習・工業簿記7論点・商業簿記11論点の
+    解説ノートがそろう。フォルダ自身の目次 index.html もある。今後も資料が追加されていく前提。
+  source_label: "/boki フォルダ"
+
+concepts:
+  # --- 背骨・土台 ---
+  - id: c_plan
+    label: "学習計画 study_plan.html"
+    kind: flow
+    summary: "2ヶ月（8週間）で2級合格を目指す週ごとのスケジュールと戦略。フォルダ全体の地図。"
+    detail: >-
+      合格ライン70点（商業60/工業40）。戦略は「工業簿記を得点源にする」「連結は深追いしない」
+      「読むより手を動かす」。各Weekがどの論点をいつ学ぶかを決める。迷ったら戻る目次。
+    importance: high
+    difficulty: low
+    confidence: 0.95
+    source_refs:
+      - id: r_plan
+        path: "boki/study_plan.html"
+        excerpt: "工業簿記を得点源にする / 連結会計は深追いしすぎない / 読むより手を動かす"
+
+  - id: c_3kyu
+    label: "3級 復習資料 3kyu_review.html"
+    kind: document
+    summary: "工業・商業に入る前に固めておく3級の弱点ポイント集。2級の土台。"
+    detail: >-
+      三分法、決算の全体の流れ、貸倒引当金（差額補充法）、減価償却、経過勘定、売上原価の算定。
+      学習者の弱点は「決算整理まわり」なので、ここが特に効く。Week1で復習。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_3kyu
+        path: "boki/3kyu_review.html"
+
+  # --- 工業簿記（学習順）---
+  - id: c_kogyo_intro
+    label: "工業簿記 入門 kogyo_intro.html"
+    kind: concept
+    summary: "原価の分類（3要素×直接/間接）と原価の流れ（勘定連絡図）。工業の起点。"
+    detail: >-
+      材料費・労務費・経費の3要素と、直接費/間接費の切り口。組み合わせるマトリクスと
+      勘定連絡図が工業簿記すべての土台。Week1。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_intro
+        path: "boki/kogyo_intro.html"
+
+  - id: c_himokubetsu
+    label: "工業 費目別計算 kogyo_himokubetsu.html"
+    kind: concept
+    summary: "材料費・労務費・経費を直接/間接に分けて計算する段階。"
+    detail: >-
+      材料費（消費単価・棚卸減耗）、労務費（直接工/間接工・未払賃金）、経費。3要素を実際に
+      数字で動かす。Week1。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_himoku
+        path: "boki/kogyo_himokubetsu.html"
+
+  - id: c_kobetsu
+    label: "工業 個別原価計算 kogyo_kobetsu.html"
+    kind: concept
+    summary: "受注生産向け。直課と配賦で製品ごとの原価を集計する。"
+    detail: >-
+      直課と配賦、製造間接費の配賦（実際/予定＝山場）、完成品と月末仕掛品、原価計算表。Week2。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_kobetsu
+        path: "boki/kogyo_kobetsu.html"
+
+  - id: c_bumonbetsu
+    label: "工業 部門別原価計算 kogyo_bumonbetsu.html"
+    kind: concept
+    summary: "製造間接費を部門ごとに集計・配賦してから製品に振り分ける、個別原価の発展。"
+    detail: >-
+      部門個別費/部門共通費、補助部門費の配賦（直接配賦法・相互配賦法など）。個別原価の精度を
+      上げる論点。Week2。
+    importance: medium
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_bumon
+        path: "boki/kogyo_bumonbetsu.html"
+
+  - id: c_sogo
+    label: "工業 総合原価計算 kogyo_sogo.html"
+    kind: concept
+    summary: "大量生産向け。月末仕掛品の計算が山。単純・工程別・組別・等級別。"
+    detail: >-
+      先入先出法と平均法の区別、完成品換算量。個別原価と並ぶ工業のもう一つの柱。Week3。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_sogo
+        path: "boki/kogyo_sogo.html"
+
+  - id: c_hyojun
+    label: "工業 標準原価計算 kogyo_hyojun.html"
+    kind: concept
+    summary: "あらかじめ決めた標準原価と実際の差を分析する（差異分析）。"
+    detail: >-
+      直接材料費差異・直接労務費差異・製造間接費差異。ボックス図／シュラッター図が描けるかが勝負。Week4。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_hyojun
+        path: "boki/kogyo_hyojun.html"
+
+  - id: c_chokusetsu
+    label: "工業 直接原価計算・CVP kogyo_chokusetsu.html"
+    kind: concept
+    summary: "変動費だけで製品原価を考え、損益分岐点（CVP分析）につなげる。"
+    detail: >-
+      全部原価計算との違い、貢献利益、損益分岐点売上高。意思決定に効く論点。Week5。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_choku
+        path: "boki/kogyo_chokusetsu.html"
+
+  # --- 商業簿記（学習順）---
+  - id: c_shohin
+    label: "商業 商品売買 shogyo_shohin.html"
+    kind: concept
+    summary: "売上原価対立法、クレジット売掛金など商品売買の処理。商業の入口。"
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_shohin
+        path: "boki/shogyo_shohin.html"
+
+  - id: c_tegata
+    label: "商業 手形・銀行勘定調整表 shogyo_tegata.html"
+    kind: concept
+    summary: "手形・電子記録債権、銀行勘定調整表（残高のズレ合わせ）。"
+    importance: medium
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_tegata
+        path: "boki/shogyo_tegata.html"
+
+  - id: c_kotei
+    label: "商業 固定資産 shogyo_kotei.html"
+    kind: concept
+    summary: "減価償却の応用（200%定率法）、リース取引、固定資産の売却・除却。"
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_kotei
+        path: "boki/shogyo_kotei.html"
+
+  - id: c_yukashoken
+    label: "商業 有価証券 shogyo_yukashoken.html"
+    kind: concept
+    summary: "売買目的・満期保有・子会社/関連会社株式・その他有価証券の評価。"
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_yuka
+        path: "boki/shogyo_yukashoken.html"
+
+  - id: c_hikiate
+    label: "商業 引当金 shogyo_hikiate.html"
+    kind: concept
+    summary: "貸倒・賞与・退職給付・修繕など各種引当金。決算整理の重要論点。"
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_hikiate
+        path: "boki/shogyo_hikiate.html"
+
+  - id: c_junshisan
+    label: "商業 株式会社会計（純資産）shogyo_junshisan.html"
+    kind: concept
+    summary: "株式発行、剰余金の処分、純資産の各項目。"
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_jun
+        path: "boki/shogyo_junshisan.html"
+
+  - id: c_zeikoka
+    label: "商業 税金・税効果会計 shogyo_zeikoka.html"
+    kind: concept
+    summary: "消費税・法人税と、税効果会計（将来の税の差を調整）。"
+    importance: medium
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_zei
+        path: "boki/shogyo_zeikoka.html"
+
+  - id: c_gaika
+    label: "商業 外貨建取引 shogyo_gaika.html"
+    kind: concept
+    summary: "外貨建ての売買・決済、決算時の換算、為替差損益。"
+    importance: medium
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_gaika
+        path: "boki/shogyo_gaika.html"
+
+  - id: c_honshiten
+    label: "商業 本支店会計 shogyo_honshiten.html"
+    kind: concept
+    summary: "本店と支店の取引、内部利益の控除、合併財務諸表。"
+    importance: medium
+    difficulty: high
+    confidence: 0.8
+    source_refs:
+      - id: r_honshiten
+        path: "boki/shogyo_honshiten.html"
+
+  - id: c_renketsu
+    label: "商業 連結会計 shogyo_renketsu.html"
+    kind: concept
+    summary: "商業の山場。親子会社をまとめる連結修正仕訳。計画では深追いしない方針。"
+    detail: >-
+      支配獲得日、投資と資本の相殺消去、のれん、未実現利益の消去など。基本の型だけ押さえる。Week5。
+    importance: high
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_renketsu
+        path: "boki/shogyo_renketsu.html"
+
+  - id: c_zaimu
+    label: "商業 財務諸表・精算表 shogyo_zaimu.html"
+    kind: concept
+    summary: "各論点の決算整理を集約して、精算表・財務諸表に仕上げるまとめ論点。"
+    detail: >-
+      第3問（精算表・財務諸表作成）で問われる総合問題の形。個々の論点が最後にここへ集まる。
+    importance: high
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_zaimu
+        path: "boki/shogyo_zaimu.html"
+
+  - id: c_index
+    label: "フォルダの目次 index.html"
+    kind: document
+    summary: "/boki 内の自前のもくじページ。各ノートへのリンク集。"
+    importance: low
+    difficulty: low
+    confidence: 0.8
+    source_refs:
+      - id: r_index
+        path: "boki/index.html"
+
+relations:
+  # 計画が各グループを含む
+  - id: rel_plan_3kyu
+    from: c_plan
+    to: c_3kyu
+    type: contains
+    label: "Week1"
+    confidence: 0.9
+  - id: rel_plan_kogyo
+    from: c_plan
+    to: c_kogyo_intro
+    type: contains
+    label: "工業の入口(Week1)"
+    confidence: 0.9
+  - id: rel_plan_shohin
+    from: c_plan
+    to: c_shohin
+    type: contains
+    label: "商業の入口(Week2)"
+    confidence: 0.9
+  - id: rel_plan_zaimu
+    from: c_plan
+    to: c_zaimu
+    type: contains
+    label: "総まとめ(Week6)"
+    confidence: 0.8
+  # 土台
+  - id: rel_3kyu_intro
+    from: c_3kyu
+    to: c_kogyo_intro
+    type: supports
+    label: "土台になる"
+    confidence: 0.8
+  - id: rel_3kyu_shohin
+    from: c_3kyu
+    to: c_shohin
+    type: supports
+    label: "土台になる"
+    confidence: 0.8
+  # 工業の流れ
+  - id: rel_intro_himoku
+    from: c_kogyo_intro
+    to: c_himokubetsu
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.9
+  - id: rel_himoku_kobetsu
+    from: c_himokubetsu
+    to: c_kobetsu
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.9
+  - id: rel_kobetsu_bumon
+    from: c_kobetsu
+    to: c_bumonbetsu
+    type: sequence_next
+    label: "個別の発展"
+    confidence: 0.85
+  - id: rel_bumon_sogo
+    from: c_bumonbetsu
+    to: c_sogo
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.8
+  - id: rel_sogo_hyojun
+    from: c_sogo
+    to: c_hyojun
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.85
+  - id: rel_hyojun_choku
+    from: c_hyojun
+    to: c_chokusetsu
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.85
+  # 商業の流れ（主要なつながり）
+  - id: rel_shohin_tegata
+    from: c_shohin
+    to: c_tegata
+    type: sequence_next
+    label: "次に読む"
+    confidence: 0.8
+  - id: rel_hikiate_zaimu
+    from: c_hikiate
+    to: c_zaimu
+    type: supports
+    label: "決算整理が集まる"
+    confidence: 0.8
+  - id: rel_kotei_zaimu
+    from: c_kotei
+    to: c_zaimu
+    type: supports
+    label: "決算整理が集まる"
+    confidence: 0.75
+  - id: rel_zeikoka_zaimu
+    from: c_zeikoka
+    to: c_zaimu
+    type: supports
+    label: "決算整理が集まる"
+    confidence: 0.75
+
+questions:
+  - id: q_decchu
+    question: "弱点の『決算整理』は、3級復習＋引当金＋財務諸表ノートで足りる？"
+    why_it_matters: "合否に直結。決算整理が固まると第3問の総合問題が安定する。"
+    related_concept_ids: [c_3kyu, c_hikiate, c_zaimu]
+  - id: q_order
+    question: "工業と商業、どちらを優先して回す？"
+    why_it_matters: "計画は『工業を得点源』。工業を先に安定させると精神的に楽。"
+    related_concept_ids: [c_plan, c_kogyo_intro, c_shohin]
+  - id: q_exam_date
+    question: "ネット試験の受験日はいつ予約する？（計画は〜8月中旬）"
+    why_it_matters: "日が決まると Week7-8 の演習量と逆算スケジュールが固まる。"
+    related_concept_ids: [c_plan]
+
+risks:
+  - id: risk_speed
+    label: "速習プランで時間が足りない"
+    description: >-
+      計画は約96時間で2級標準（150〜250時間）より少なめ。論点が一気にそろった分、消化に時間がかかる。
+      遅れたら受験日を後ろ倒しでOK。
+    severity: medium
+    related_concept_ids: [c_plan]
+  - id: risk_renketsu
+    label: "連結・税効果・本支店に時間を取られすぎる"
+    description: >-
+      難度が高く配点も読みにくい論点。計画どおり基本だけ押さえ、他の確実な論点を優先する。
+    severity: medium
+    related_concept_ids: [c_renketsu, c_zeikoka, c_honshiten]
+  - id: risk_practice
+    label: "インプット過多・演習不足"
+    description: >-
+      ノートがそろうと読むだけで満足しがち。『読むより手を動かす』方針どおり、各論点は必ず問題を解く。
+    severity: medium
+    related_concept_ids: [c_plan, c_zaimu]
+
+source_refs:
+  - id: s_plan
+    title: "簿記2級 学習計画"
+    type: file
+    path: "boki/study_plan.html"
+  - id: s_index
+    title: "簿記2級 学習資料 もくじ"
+    type: file
+    path: "boki/index.html"
+  - id: s_3kyu
+    title: "簿記3級 復習資料"
+    type: file
+    path: "boki/3kyu_review.html"

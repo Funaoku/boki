@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 手形・電子記録債権・銀行勘定調整表</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>手形・電子記録債権・銀行勘定調整表</h1>
+  <p>2026-06-18 / Week2 ②：お金のやり取りの応用パターン</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>代金のやり取りで出てくる「手形」とその仲間、そして決算で銀行残高と帳簿のズレを直す「銀行勘定調整表」をまとめて。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 手形の基本（受取手形・支払手形）</h2>
+  <div class="card">
+    <p>手形＝「後日この金額を払います」という約束の証券。受け取る側は資産、振り出す側は負債。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>手形を受け取って売上</td><td class="col-debit"><span class="debit">受取手形</span></td><td class="col-credit"><span class="credit">売上</span></td></tr>
+      <tr><td>手形を振り出して仕入</td><td class="col-debit"><span class="debit">仕入</span></td><td class="col-credit"><span class="credit">支払手形</span></td></tr>
+    </table>
+  </div>
+
+  <h2>② 2級で増える論点</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><strong>手形の割引・裏書</strong>：満期前に銀行で換金（割引）したり、他人へ渡す（裏書）。割引時の利息は「手形売却損」</li>
+      <li><strong>電子記録債権・債務</strong>：手形の電子版。「電子記録債権／電子記録債務」を使う</li>
+      <li><strong>営業外受取手形・手形貸付金</strong>：商品代金以外の手形は科目を分ける</li>
+    </ul>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>売掛金を電子記録債権に</td><td class="col-debit"><span class="debit">電子記録債権</span></td><td class="col-credit"><span class="credit">売掛金</span></td></tr>
+      <tr><td>手形を割引（割引料200）</td><td class="col-debit"><span class="debit">当座預金</span> 9,800<br><span class="debit">手形売却損</span> 200</td><td class="col-credit"><span class="credit">受取手形</span> 10,000</td></tr>
+    </table>
+    <div class="point">電子記録債権＝「電子化された売掛金・受取手形」。仕組みは手形と同じで、紙が電子になっただけと考えるとラク。</div>
+  </div>
+
+  <h2>③ 銀行勘定調整表</h2>
+  <div class="card">
+    <p>決算で、会社の当座預金帳簿残高と、銀行の残高証明書がズレることがある。
+    その原因を整理して合わせる表が <strong>銀行勘定調整表</strong>。</p>
+    <h3>ズレの原因と修正の要否</h3>
+    <table class="je">
+      <tr><th>原因</th><th>意味</th><th>会社側の修正仕訳</th></tr>
+      <tr><td>時間外預入</td><td>夜間金庫に入れたが銀行は翌日扱い</td><td>不要（銀行側のズレ）</td></tr>
+      <tr><td>未取付小切手</td><td>振り出した小切手がまだ銀行に呈示されてない</td><td>不要（銀行側）</td></tr>
+      <tr><td>未渡小切手</td><td>作ったが相手に渡してない小切手</td><td><strong>必要</strong>（当座を戻す）</td></tr>
+      <tr><td>連絡未通知</td><td>入金・引落を会社が知らなかった</td><td><strong>必要</strong></td></tr>
+      <tr><td>誤記入</td><td>会社の記帳ミス</td><td><strong>必要</strong></td></tr>
+    </table>
+    <div class="warn">最重要ポイント：<strong>「会社側の原因」だけ修正仕訳が必要</strong>。銀行側の原因（時間外預入・未取付小切手）は会社は何もしない。ここが頻出の判断ポイント。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>手形を満期前に銀行で換金したときの割引料は、どの科目で処理する？</summary><p>手形売却損。</p></details>
+  <details><summary><span class="q-num">問2</span>「電子記録債権」は、ざっくり言うと何の電子版？</summary><p>売掛金・受取手形（債権）の電子版。</p></details>
+  <details><summary><span class="q-num">問3</span>銀行勘定調整表で、会社側の修正仕訳が「不要」なのは次のどれ？ ①未渡小切手 ②未取付小切手 ③誤記入</summary><p>②未取付小切手（銀行側の原因）。①③は会社側で修正必要。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

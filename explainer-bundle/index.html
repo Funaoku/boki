@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理解対象の図解 — adaptive understanding</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --panel-2:#f1f3f7; --border:#e3e6ec;
+  --text:#1d2330; --muted:#5b6577; --accent:#2b6cff; --accent-2:#1a9e6b;
+  --chip:#eef1f6; --code-bg:#f4f6fa; --danger:#d6453c; --radius:12px;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a21; --panel-2:#1f232c; --border:#2c313c;
+  --text:#e6e9ef; --muted:#9aa3b2; --accent:#5aa9ff; --accent-2:#36c08f;
+  --chip:#262b36; --code-bg:#0c0e13; --danger:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN",
+    "Noto Sans JP",Meiryo,sans-serif;
+  line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.app-header{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  position:sticky;top:0;z-index:5;
+}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.app-header h1{margin:0;font-size:18px;letter-spacing:.2px}
+.app-header .subtitle{margin:4px 0 0;color:var(--muted);font-size:13px}
+.app-header .source-label{color:var(--accent-2)}
+.theme-toggle{
+  flex:none;background:var(--chip);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap;
+}
+.theme-toggle:hover{border-color:var(--accent)}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:0;flex:1;min-height:0}
+.pane{min-width:0;min-height:0}
+.pane-left{
+  border-right:1px solid var(--border);background:var(--panel);
+  display:flex;flex-direction:column;max-height:calc(100vh - 60px);overflow:hidden;
+}
+.tabs{display:flex;gap:6px;padding:12px 12px 0;flex-wrap:wrap}
+.tab-btn{
+  background:var(--chip);color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.tab-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.left-scroll{overflow-y:auto;padding:12px;flex:1}
+.panel.hidden{display:none}
+.panel-note{color:var(--muted);font-size:12px;margin:0 0 8px}
+.intro{font-size:13px;color:var(--muted);margin:0 0 12px}
+.card{
+  background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin:0 0 12px;
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card-title{margin:0;font-size:14px}
+.card-desc{margin:6px 0 10px;color:var(--muted);font-size:13px}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{
+  background:var(--chip);color:var(--accent);border:1px solid var(--border);
+  border-radius:6px;padding:1px 7px;font-size:11px;white-space:nowrap;
+}
+.prompt-details{margin:0 0 10px}
+.prompt-details summary{cursor:pointer;color:var(--accent);font-size:12px;user-select:none}
+.prompt-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prompt-body,.yaml-body{
+  background:var(--code-bg);border:1px solid var(--border);border-radius:8px;
+  padding:10px;margin:8px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;
+}
+.copy-btn{
+  background:var(--accent);color:#fff;border:0;border-radius:8px;
+  padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;
+}
+.copy-btn:hover{filter:brightness(1.06)}
+.copy-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.copy-btn.copied{background:var(--accent-2)}
+.help h2{font-size:14px;margin:14px 0 6px}
+.help ul{margin:0 0 10px;padding-left:20px}
+.help li{font-size:13px;color:var(--muted);margin:2px 0}
+.help code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12px}
+.pane-right{display:flex;flex-direction:column;background:var(--bg);min-height:360px}
+.preview-bar{
+  padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.preview-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);flex:none}
+.view-switcher{display:flex;gap:6px;flex-wrap:wrap}
+.view-tab{
+  background:var(--chip);color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;
+}
+.view-tab:hover{color:var(--text)}
+.view-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.view-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.preview-wrap{flex:1;min-height:0;padding:14px}
+.preview{
+  width:100%;height:100%;min-height:520px;border:1px solid var(--border);
+  border-radius:var(--radius);background:var(--panel);
+}
+.empty{color:var(--muted);font-size:13px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .pane-left{max-height:none;border-right:0;border-bottom:1px solid var(--border)}
+  .preview{min-height:480px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <div class="header-row">
+      <div>
+        <h1>理解対象の図解</h1>
+        <p class="subtitle">iframe ビューを切り替えて理解する（ライト/ダーク対応）</p>
+      </div>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="テーマ切り替え">🌙 ダーク</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="pane pane-left" aria-label="プロンプトテンプレートとメタデータ">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-panel="panel-prompts">テンプレート</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-panel="panel-core">core.yaml</button>
+<button class="tab-btn" type="button" role="tab" aria-selected="false" data-panel="panel-view">view.yaml</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-panel="panel-help">使い方</button>
+      </div>
+      <div class="left-scroll">
+        <div class="panel" id="panel-prompts" role="tabpanel">
+          <p class="intro">新しい見せ方が欲しいときは、下のテンプレートをコピーして、ローカルのymlを読めるAI（Claude Code 等）に貼り付けてください。新しいiframeビューとして追加できます。</p>
+          <article class="card">
+  <header class="card-head">
+    <h3 class="card-title">一覧テーブルのビューを追加</h3>
+    <div class="tags"><span class="tag">view</span><span class="tag">table</span></div>
+  </header>
+  <p class="card-desc">全資料を「論点 / 重要度 / 難しさ / 読む順 / つながり / 出典」で一覧したい人向け。</p>
+  <details class="prompt-details">
+    <summary>プロンプト本文を表示 / 折りたたみ</summary>
+    <pre class="prompt-body" id="prompt-view-table">あなたは理解支援のための iframe ビューを作るアシスタントです。
+下記の yml をまず読み込んでから、テーブル中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。
+
+# 参照（必ず読み込む）
+- core.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\core.yaml
+- view.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\view.yaml
+これらのファイルを開いて意味構造と見せ方の方針を把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。
+
+# このビューの表現
+- /boki の各資料を1行ずつ並べるテーブル。列の例: 資料(ファイル名) / 種類(計画・復習・工業) / 重要度 / 難しさ / 読む順番 / つながり / 出典
+- 種類や読む順で並べ替え・絞り込みできるようにしてよい（すべて iframe 内で完結）。
+- テーブルの後に「次に読むべき箇所」と「次に自分やAIへ問うとよいこと」も付ける。
+
+# 出力ルール
+- 出力は &lt;!DOCTYPE html&gt; から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。
+- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。
+- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。
+- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。
+- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。
+- 保存先の例: バンドルの views/ に新しいファイルとして置き、build_html.py を --view-html &quot;一覧テーブル=その.html&quot; で再実行すると新しいタブとして増えます。</pre>
+  </details>
+  <button class="copy-btn" type="button" data-target="prompt-view-table">プロンプトをコピー</button>
+</article>
+<article class="card">
+  <header class="card-head">
+    <h3 class="card-title">試験対策チェックリストのビューを追加</h3>
+    <div class="tags"><span class="tag">view</span><span class="tag">checklist</span><span class="tag">exam</span></div>
+  </header>
+  <p class="card-desc">合格までに「やること・つぶす論点」をチェックして進捗管理したい人向け。</p>
+  <details class="prompt-details">
+    <summary>プロンプト本文を表示 / 折りたたみ</summary>
+    <pre class="prompt-body" id="prompt-view-checklist">あなたは理解支援のための iframe ビューを作るアシスタントです。
+下記の yml をまず読み込んでから、簿記2級 合格に向けたチェックリスト中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。
+
+# 参照（必ず読み込む）
+- core.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\core.yaml
+- view.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\view.yaml
+これらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。
+
+# このビューの表現
+- 学習計画(study_plan)の戦略と各資料の論点を、チェックできる項目リストにする。
+- 「工業（入門→費目別→個別原価）」「3級の弱点（決算整理）」「これから足す商業簿記」などをグループ分け。
+- 各項目に重要度・難しさ・読む順の目安を添える。リスク（速習・工業偏り・連結の深追い）への注意も入れる。
+- チェックは iframe 内だけで完結する見た目でよい（保存はしなくてよい）。
+
+# 出力ルール
+- 出力は &lt;!DOCTYPE html&gt; から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。
+- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。
+- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。
+- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。
+- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。</pre>
+  </details>
+  <button class="copy-btn" type="button" data-target="prompt-view-checklist">プロンプトをコピー</button>
+</article>
+<article class="card">
+  <header class="card-head">
+    <h3 class="card-title">用語集のビューを追加</h3>
+    <div class="tags"><span class="tag">view</span><span class="tag">glossary</span><span class="tag">beginner</span></div>
+  </header>
+  <p class="card-desc">直課・配賦・勘定連絡図・費目別…など出てくる用語をまとめて引きたい人向け。</p>
+  <details class="prompt-details">
+    <summary>プロンプト本文を表示 / 折りたたみ</summary>
+    <pre class="prompt-body" id="prompt-view-glossary">あなたは理解支援のための iframe ビューを作るアシスタントです。
+下記の yml をまず読み込んでから、用語集中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。
+
+# 参照（必ず読み込む）
+- core.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\core.yaml
+- view.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\view.yaml
+これらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。
+
+# このビューの表現
+- /boki の資料に出てくる簿記用語（例: 三分法・経過勘定・原価の3要素・直接費/間接費・勘定連絡図・直課/配賦・製造間接費・月末仕掛品 など）を、初心者にも分かる短い言葉で説明する用語集。
+- 用語ごとに「どの資料に出てくるか」「なぜ大事か」を添える。頭文字や種類で探せるとなおよい。
+
+# 出力ルール
+- 出力は &lt;!DOCTYPE html&gt; から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。
+- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。
+- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。
+- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。
+- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。</pre>
+  </details>
+  <button class="copy-btn" type="button" data-target="prompt-view-glossary">プロンプトをコピー</button>
+</article>
+<article class="card">
+  <header class="card-head">
+    <h3 class="card-title">FAQ（よくある疑問）のビューを追加</h3>
+    <div class="tags"><span class="tag">view</span><span class="tag">faq</span></div>
+  </header>
+  <p class="card-desc">「どこから手をつける？」「連結はどこまで？」などの疑問に答える形で見たい人向け。</p>
+  <details class="prompt-details">
+    <summary>プロンプト本文を表示 / 折りたたみ</summary>
+    <pre class="prompt-body" id="prompt-view-faq">あなたは理解支援のための iframe ビューを作るアシスタントです。
+下記の yml をまず読み込んでから、FAQ（質問と回答）中心の新しい iframe ビュー（単一HTML document）を1つ作ってください。
+
+# 参照（必ず読み込む）
+- core.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\core.yaml
+- view.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\view.yaml
+これらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。
+
+# このビューの表現
+- 学習者がつまずきやすい疑問（例: どこから読む？/ 工業と商業どちらを先に？/ 決算整理が苦手なときは？/ 連結はどこまでやる？/ ネット試験はいつ受ける？）に、core.yaml の内容を根拠に答える。
+- 質問は開閉できる（details/summary）形にしてよい。
+
+# 出力ルール
+- 出力は &lt;!DOCTYPE html&gt; から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。
+- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。
+- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。
+- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。
+- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。</pre>
+  </details>
+  <button class="copy-btn" type="button" data-target="prompt-view-faq">プロンプトをコピー</button>
+</article>
+<article class="card">
+  <header class="card-head">
+    <h3 class="card-title">自由に表現を指定してビューを追加</h3>
+    <div class="tags"><span class="tag">view</span><span class="tag">custom</span></div>
+  </header>
+  <p class="card-desc">「こういう見せ方にしたい」を自分で書いて、新しいビューを追加してもらう。</p>
+  <details class="prompt-details">
+    <summary>プロンプト本文を表示 / 折りたたみ</summary>
+    <pre class="prompt-body" id="prompt-view-free">あなたは理解支援のための iframe ビューを作るアシスタントです。
+下記の yml をまず読み込んでから、希望する表現の新しい iframe ビュー（単一HTML document）を1つ作ってください。
+
+# 参照（必ず読み込む）
+- core.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\core.yaml
+- view.yaml: C:\Users\kfuna\daily\boki\explainer-bundle\view.yaml
+これらのファイルを開いて把握してから作ってください。yml の中身はこのプロンプトには貼り付けていません。
+
+# このビューの表現
+- {{希望する表現}}
+
+# 出力ルール
+- 出力は &lt;!DOCTYPE html&gt; から始まる単一の完結した HTML document 1つだけ（iframe に入れる本体）。
+- inline CSS / inline JS のみ。外部CDN・外部CSS・外部スクリプト・外部読み込みのiframeは使わない。ネットワーク通信・ブラウザストレージ・cookie・親フレームへのアクセスは行わない。
+- デフォルトはライトテーマ。URLハッシュ #theme=dark を読み取ってダークにも対応する（自分の location.hash を見て、hashchange も listen して data-theme を切り替える）。
+- 必ず含める: 重要概念 / 関係性 / 次に読むべき箇所 / 出典(source references) / 次に自分やAIへ問うとよいこと。
+- このビューは既存のビュー一式に「追加」されます。index.html やプロンプト、既存ビューは変更しないでください。返すのは新しいビューの HTML document だけです。</pre>
+  </details>
+  <button class="copy-btn" type="button" data-target="prompt-view-free">プロンプトをコピー</button>
+</article>
+        </div>
+        <div class="panel hidden" id="panel-core" role="tabpanel"><p class="panel-note">理解対象の意味構造（UI ではなく意味）。表示専用です。</p><pre class="yaml-body">version: core/v1
+
+target:
+  type: document
+  title: &quot;簿記2級 学習教材フォルダ /boki&quot;
+  summary: &gt;-
+    社会人1年目の学習者が簿記2級合格を目指して貯めている学習資料フォルダ。
+    8週間の学習計画（study_plan.html）を背骨に、3級の弱点復習・工業簿記7論点・商業簿記11論点の
+    解説ノートがそろう。フォルダ自身の目次 index.html もある。今後も資料が追加されていく前提。
+  source_label: &quot;/boki フォルダ&quot;
+
+concepts:
+  # --- 背骨・土台 ---
+  - id: c_plan
+    label: &quot;学習計画 study_plan.html&quot;
+    kind: flow
+    summary: &quot;2ヶ月（8週間）で2級合格を目指す週ごとのスケジュールと戦略。フォルダ全体の地図。&quot;
+    detail: &gt;-
+      合格ライン70点（商業60/工業40）。戦略は「工業簿記を得点源にする」「連結は深追いしない」
+      「読むより手を動かす」。各Weekがどの論点をいつ学ぶかを決める。迷ったら戻る目次。
+    importance: high
+    difficulty: low
+    confidence: 0.95
+    source_refs:
+      - id: r_plan
+        path: &quot;boki/study_plan.html&quot;
+        excerpt: &quot;工業簿記を得点源にする / 連結会計は深追いしすぎない / 読むより手を動かす&quot;
+
+  - id: c_3kyu
+    label: &quot;3級 復習資料 3kyu_review.html&quot;
+    kind: document
+    summary: &quot;工業・商業に入る前に固めておく3級の弱点ポイント集。2級の土台。&quot;
+    detail: &gt;-
+      三分法、決算の全体の流れ、貸倒引当金（差額補充法）、減価償却、経過勘定、売上原価の算定。
+      学習者の弱点は「決算整理まわり」なので、ここが特に効く。Week1で復習。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_3kyu
+        path: &quot;boki/3kyu_review.html&quot;
+
+  # --- 工業簿記（学習順）---
+  - id: c_kogyo_intro
+    label: &quot;工業簿記 入門 kogyo_intro.html&quot;
+    kind: concept
+    summary: &quot;原価の分類（3要素×直接/間接）と原価の流れ（勘定連絡図）。工業の起点。&quot;
+    detail: &gt;-
+      材料費・労務費・経費の3要素と、直接費/間接費の切り口。組み合わせるマトリクスと
+      勘定連絡図が工業簿記すべての土台。Week1。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_intro
+        path: &quot;boki/kogyo_intro.html&quot;
+
+  - id: c_himokubetsu
+    label: &quot;工業 費目別計算 kogyo_himokubetsu.html&quot;
+    kind: concept
+    summary: &quot;材料費・労務費・経費を直接/間接に分けて計算する段階。&quot;
+    detail: &gt;-
+      材料費（消費単価・棚卸減耗）、労務費（直接工/間接工・未払賃金）、経費。3要素を実際に
+      数字で動かす。Week1。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_himoku
+        path: &quot;boki/kogyo_himokubetsu.html&quot;
+
+  - id: c_kobetsu
+    label: &quot;工業 個別原価計算 kogyo_kobetsu.html&quot;
+    kind: concept
+    summary: &quot;受注生産向け。直課と配賦で製品ごとの原価を集計する。&quot;
+    detail: &gt;-
+      直課と配賦、製造間接費の配賦（実際/予定＝山場）、完成品と月末仕掛品、原価計算表。Week2。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_kobetsu
+        path: &quot;boki/kogyo_kobetsu.html&quot;
+
+  - id: c_bumonbetsu
+    label: &quot;工業 部門別原価計算 kogyo_bumonbetsu.html&quot;
+    kind: concept
+    summary: &quot;製造間接費を部門ごとに集計・配賦してから製品に振り分ける、個別原価の発展。&quot;
+    detail: &gt;-
+      部門個別費/部門共通費、補助部門費の配賦（直接配賦法・相互配賦法など）。個別原価の精度を
+      上げる論点。Week2。
+    importance: medium
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_bumon
+        path: &quot;boki/kogyo_bumonbetsu.html&quot;
+
+  - id: c_sogo
+    label: &quot;工業 総合原価計算 kogyo_sogo.html&quot;
+    kind: concept
+    summary: &quot;大量生産向け。月末仕掛品の計算が山。単純・工程別・組別・等級別。&quot;
+    detail: &gt;-
+      先入先出法と平均法の区別、完成品換算量。個別原価と並ぶ工業のもう一つの柱。Week3。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_sogo
+        path: &quot;boki/kogyo_sogo.html&quot;
+
+  - id: c_hyojun
+    label: &quot;工業 標準原価計算 kogyo_hyojun.html&quot;
+    kind: concept
+    summary: &quot;あらかじめ決めた標準原価と実際の差を分析する（差異分析）。&quot;
+    detail: &gt;-
+      直接材料費差異・直接労務費差異・製造間接費差異。ボックス図／シュラッター図が描けるかが勝負。Week4。
+    importance: high
+    difficulty: high
+    confidence: 0.9
+    source_refs:
+      - id: r_hyojun
+        path: &quot;boki/kogyo_hyojun.html&quot;
+
+  - id: c_chokusetsu
+    label: &quot;工業 直接原価計算・CVP kogyo_chokusetsu.html&quot;
+    kind: concept
+    summary: &quot;変動費だけで製品原価を考え、損益分岐点（CVP分析）につなげる。&quot;
+    detail: &gt;-
+      全部原価計算との違い、貢献利益、損益分岐点売上高。意思決定に効く論点。Week5。
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_choku
+        path: &quot;boki/kogyo_chokusetsu.html&quot;
+
+  # --- 商業簿記（学習順）---
+  - id: c_shohin
+    label: &quot;商業 商品売買 shogyo_shohin.html&quot;
+    kind: concept
+    summary: &quot;売上原価対立法、クレジット売掛金など商品売買の処理。商業の入口。&quot;
+    importance: high
+    difficulty: medium
+    confidence: 0.9
+    source_refs:
+      - id: r_shohin
+        path: &quot;boki/shogyo_shohin.html&quot;
+
+  - id: c_tegata
+    label: &quot;商業 手形・銀行勘定調整表 shogyo_tegata.html&quot;
+    kind: concept
+    summary: &quot;手形・電子記録債権、銀行勘定調整表（残高のズレ合わせ）。&quot;
+    importance: medium
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_tegata
+        path: &quot;boki/shogyo_tegata.html&quot;
+
+  - id: c_kotei
+    label: &quot;商業 固定資産 shogyo_kotei.html&quot;
+    kind: concept
+    summary: &quot;減価償却の応用（200%定率法）、リース取引、固定資産の売却・除却。&quot;
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_kotei
+        path: &quot;boki/shogyo_kotei.html&quot;
+
+  - id: c_yukashoken
+    label: &quot;商業 有価証券 shogyo_yukashoken.html&quot;
+    kind: concept
+    summary: &quot;売買目的・満期保有・子会社/関連会社株式・その他有価証券の評価。&quot;
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_yuka
+        path: &quot;boki/shogyo_yukashoken.html&quot;
+
+  - id: c_hikiate
+    label: &quot;商業 引当金 shogyo_hikiate.html&quot;
+    kind: concept
+    summary: &quot;貸倒・賞与・退職給付・修繕など各種引当金。決算整理の重要論点。&quot;
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_hikiate
+        path: &quot;boki/shogyo_hikiate.html&quot;
+
+  - id: c_junshisan
+    label: &quot;商業 株式会社会計（純資産）shogyo_junshisan.html&quot;
+    kind: concept
+    summary: &quot;株式発行、剰余金の処分、純資産の各項目。&quot;
+    importance: high
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_jun
+        path: &quot;boki/shogyo_junshisan.html&quot;
+
+  - id: c_zeikoka
+    label: &quot;商業 税金・税効果会計 shogyo_zeikoka.html&quot;
+    kind: concept
+    summary: &quot;消費税・法人税と、税効果会計（将来の税の差を調整）。&quot;
+    importance: medium
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_zei
+        path: &quot;boki/shogyo_zeikoka.html&quot;
+
+  - id: c_gaika
+    label: &quot;商業 外貨建取引 shogyo_gaika.html&quot;
+    kind: concept
+    summary: &quot;外貨建ての売買・決済、決算時の換算、為替差損益。&quot;
+    importance: medium
+    difficulty: medium
+    confidence: 0.85
+    source_refs:
+      - id: r_gaika
+        path: &quot;boki/shogyo_gaika.html&quot;
+
+  - id: c_honshiten
+    label: &quot;商業 本支店会計 shogyo_honshiten.html&quot;
+    kind: concept
+    summary: &quot;本店と支店の取引、内部利益の控除、合併財務諸表。&quot;
+    importance: medium
+    difficulty: high
+    confidence: 0.8
+    source_refs:
+      - id: r_honshiten
+        path: &quot;boki/shogyo_honshiten.html&quot;
+
+  - id: c_renketsu
+    label: &quot;商業 連結会計 shogyo_renketsu.html&quot;
+    kind: concept
+    summary: &quot;商業の山場。親子会社をまとめる連結修正仕訳。計画では深追いしない方針。&quot;
+    detail: &gt;-
+      支配獲得日、投資と資本の相殺消去、のれん、未実現利益の消去など。基本の型だけ押さえる。Week5。
+    importance: high
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_renketsu
+        path: &quot;boki/shogyo_renketsu.html&quot;
+
+  - id: c_zaimu
+    label: &quot;商業 財務諸表・精算表 shogyo_zaimu.html&quot;
+    kind: concept
+    summary: &quot;各論点の決算整理を集約して、精算表・財務諸表に仕上げるまとめ論点。&quot;
+    detail: &gt;-
+      第3問（精算表・財務諸表作成）で問われる総合問題の形。個々の論点が最後にここへ集まる。
+    importance: high
+    difficulty: high
+    confidence: 0.85
+    source_refs:
+      - id: r_zaimu
+        path: &quot;boki/shogyo_zaimu.html&quot;
+
+  - id: c_index
+    label: &quot;フォルダの目次 index.html&quot;
+    kind: document
+    summary: &quot;/boki 内の自前のもくじページ。各ノートへのリンク集。&quot;
+    importance: low
+    difficulty: low
+    confidence: 0.8
+    source_refs:
+      - id: r_index
+        path: &quot;boki/index.html&quot;
+
+relations:
+  # 計画が各グループを含む
+  - id: rel_plan_3kyu
+    from: c_plan
+    to: c_3kyu
+    type: contains
+    label: &quot;Week1&quot;
+    confidence: 0.9
+  - id: rel_plan_kogyo
+    from: c_plan
+    to: c_kogyo_intro
+    type: contains
+    label: &quot;工業の入口(Week1)&quot;
+    confidence: 0.9
+  - id: rel_plan_shohin
+    from: c_plan
+    to: c_shohin
+    type: contains
+    label: &quot;商業の入口(Week2)&quot;
+    confidence: 0.9
+  - id: rel_plan_zaimu
+    from: c_plan
+    to: c_zaimu
+    type: contains
+    label: &quot;総まとめ(Week6)&quot;
+    confidence: 0.8
+  # 土台
+  - id: rel_3kyu_intro
+    from: c_3kyu
+    to: c_kogyo_intro
+    type: supports
+    label: &quot;土台になる&quot;
+    confidence: 0.8
+  - id: rel_3kyu_shohin
+    from: c_3kyu
+    to: c_shohin
+    type: supports
+    label: &quot;土台になる&quot;
+    confidence: 0.8
+  # 工業の流れ
+  - id: rel_intro_himoku
+    from: c_kogyo_intro
+    to: c_himokubetsu
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.9
+  - id: rel_himoku_kobetsu
+    from: c_himokubetsu
+    to: c_kobetsu
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.9
+  - id: rel_kobetsu_bumon
+    from: c_kobetsu
+    to: c_bumonbetsu
+    type: sequence_next
+    label: &quot;個別の発展&quot;
+    confidence: 0.85
+  - id: rel_bumon_sogo
+    from: c_bumonbetsu
+    to: c_sogo
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.8
+  - id: rel_sogo_hyojun
+    from: c_sogo
+    to: c_hyojun
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.85
+  - id: rel_hyojun_choku
+    from: c_hyojun
+    to: c_chokusetsu
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.85
+  # 商業の流れ（主要なつながり）
+  - id: rel_shohin_tegata
+    from: c_shohin
+    to: c_tegata
+    type: sequence_next
+    label: &quot;次に読む&quot;
+    confidence: 0.8
+  - id: rel_hikiate_zaimu
+    from: c_hikiate
+    to: c_zaimu
+    type: supports
+    label: &quot;決算整理が集まる&quot;
+    confidence: 0.8
+  - id: rel_kotei_zaimu
+    from: c_kotei
+    to: c_zaimu
+    type: supports
+    label: &quot;決算整理が集まる&quot;
+    confidence: 0.75
+  - id: rel_zeikoka_zaimu
+    from: c_zeikoka
+    to: c_zaimu
+    type: supports
+    label: &quot;決算整理が集まる&quot;
+    confidence: 0.75
+
+questions:
+  - id: q_decchu
+    question: &quot;弱点の『決算整理』は、3級復習＋引当金＋財務諸表ノートで足りる？&quot;
+    why_it_matters: &quot;合否に直結。決算整理が固まると第3問の総合問題が安定する。&quot;
+    related_concept_ids: [c_3kyu, c_hikiate, c_zaimu]
+  - id: q_order
+    question: &quot;工業と商業、どちらを優先して回す？&quot;
+    why_it_matters: &quot;計画は『工業を得点源』。工業を先に安定させると精神的に楽。&quot;
+    related_concept_ids: [c_plan, c_kogyo_intro, c_shohin]
+  - id: q_exam_date
+    question: &quot;ネット試験の受験日はいつ予約する？（計画は〜8月中旬）&quot;
+    why_it_matters: &quot;日が決まると Week7-8 の演習量と逆算スケジュールが固まる。&quot;
+    related_concept_ids: [c_plan]
+
+risks:
+  - id: risk_speed
+    label: &quot;速習プランで時間が足りない&quot;
+    description: &gt;-
+      計画は約96時間で2級標準（150〜250時間）より少なめ。論点が一気にそろった分、消化に時間がかかる。
+      遅れたら受験日を後ろ倒しでOK。
+    severity: medium
+    related_concept_ids: [c_plan]
+  - id: risk_renketsu
+    label: &quot;連結・税効果・本支店に時間を取られすぎる&quot;
+    description: &gt;-
+      難度が高く配点も読みにくい論点。計画どおり基本だけ押さえ、他の確実な論点を優先する。
+    severity: medium
+    related_concept_ids: [c_renketsu, c_zeikoka, c_honshiten]
+  - id: risk_practice
+    label: &quot;インプット過多・演習不足&quot;
+    description: &gt;-
+      ノートがそろうと読むだけで満足しがち。『読むより手を動かす』方針どおり、各論点は必ず問題を解く。
+    severity: medium
+    related_concept_ids: [c_plan, c_zaimu]
+
+source_refs:
+  - id: s_plan
+    title: &quot;簿記2級 学習計画&quot;
+    type: file
+    path: &quot;boki/study_plan.html&quot;
+  - id: s_index
+    title: &quot;簿記2級 学習資料 もくじ&quot;
+    type: file
+    path: &quot;boki/index.html&quot;
+  - id: s_3kyu
+    title: &quot;簿記3級 復習資料&quot;
+    type: file
+    path: &quot;boki/3kyu_review.html&quot;
+</pre></div>
+<div class="panel hidden" id="panel-view" role="tabpanel"><p class="panel-note">この人にどう見せると分かりやすいかの方針。表示専用です。</p><pre class="yaml-body">version: view/v1
+
+# 想定読者は学習者本人（社会人1年目・IT初心者・簿記2級を2ヶ月で取得中、弱点は決算整理まわり）。
+# 明示の希望はなかったため、「全体像が一目で分かり、どこから読めばいいか・各資料がどうつながるか
+# が掴める」初心者寄りの方針を推定した。違えば下の prompt テンプレートで再ターゲットできる。
+
+audience:
+  role: beginner
+  familiarity: beginner
+  stated_preferences:
+    - reading_path
+    - cards
+    - sequence
+  dislikes:
+    - dense_table
+
+intent:
+  primary_goal: &quot;/boki に何があり、どの順で・どうつながって学べばいいかを一目で掴む&quot;
+  secondary_goals:
+    - &quot;各資料の中身（何を扱うノートか）をカードでざっと把握する&quot;
+    - &quot;今後資料が増えても置き場所と学ぶ順番が分かる地図にする&quot;
+
+presentation:
+  preferred_forms:
+    - reading_path
+    - cards
+    - sequence
+    - faq
+  avoid_forms:
+    - dense_table
+  density: medium
+  tone: friendly
+  visual_style: &quot;やさしく読みやすい。図やカードで関係が見える。装飾過多にしない&quot;
+  interaction_level: medium
+
+focus:
+  emphasize:
+    - reading_order
+    - purpose
+    - dependencies
+    - risks
+  de_emphasize:
+    - minor_details
+
+html_generation_policy:
+  allow_creative_layout: true
+  must_include:
+    - overview
+    - source_references
+    - prompt_templates
+  should_include:
+    - progressive_disclosure
+    - visual_grouping
+    - next_questions
+    - reading_path
+  must_not_include:
+    - external_script
+    - remote_css
+    - network_request
+</pre></div>
+        <div class="panel hidden" id="panel-help" role="tabpanel">
+          <div class="help">
+            <h2>このバンドルについて</h2>
+            <ul>
+              <li>これは単一ファイルではなく <code>index.html</code> + <code>views/</code> のフォルダ一式です。</li>
+              <li>右ペインの iframe は <code>views/</code> 内の個別 HTML を読み込みます。タブでビューを切り替えられます。</li>
+              <li>左ペイン = 別のビューを「追加」してもらうためのプロンプト集（チャットUIではありません）。</li>
+            </ul>
+            <h2>使い方</h2>
+            <ul>
+              <li>右上の <code>🌙 ダーク / ☀ ライト</code> でテーマを切り替え。</li>
+              <li>テンプレートの <code>プロンプトをコピー</code> を押し、ローカルファイルを読めるAIに貼り付ける。</li>
+              <li>返ってきた iframe HTML を <code>views/</code> に保存し、ビルドを再実行すると新しいタブとして増えます。</li>
+            </ul>
+            <h2>開き方の注意</h2>
+            <ul>
+              <li>Chrome/Edge は <code>file://</code> での iframe ローカル読み込みをブロックします。</li>
+              <li>Firefox で開くか、フォルダ内で簡易サーバを起動してください（内容は外部通信しません）。</li>
+            </ul>
+            <h2>安全性</h2>
+            <ul>
+              <li>iframe は <code>sandbox="allow-scripts"</code>。親 DOM へはアクセスしません。</li>
+              <li>ネットワーク通信・外部 CDN・ストレージ利用はありません。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="pane pane-right" aria-label="図解プレビュー">
+      <div class="preview-bar">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="view-switcher" role="tablist" aria-label="ビュー切り替え">
+          <button class="view-tab active" type="button" role="tab" aria-selected="true" data-file="views/01-学習ロードマップ.html">学習ロードマップ</button>
+        <button class="view-tab" type="button" role="tab" aria-selected="false" data-file="views/02-合格チェックリスト.html">合格チェックリスト</button>
+        <button class="view-tab" type="button" role="tab" aria-selected="false" data-file="views/03-復習スケジュール.html">復習スケジュール</button>
+        </div>
+      </div>
+      <div class="preview-wrap">
+        <iframe class="preview" id="view-frame" title="理解対象の図解" sandbox="allow-scripts" src="views/01-学習ロードマップ.html#theme=light"></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  function flash(btn){
+    var original = btn.textContent;
+    btn.textContent = "コピーしました";
+    btn.classList.add("copied");
+    setTimeout(function(){ btn.textContent = original; btn.classList.remove("copied"); }, 1400);
+  }
+  function fallbackCopy(text, btn){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "absolute";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) { flash(btn); } else { btn.textContent = "コピーできませんでした"; }
+  }
+  function copyText(text, btn){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash(btn); },
+        function(){ fallbackCopy(text, btn); });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+  var buttons = document.querySelectorAll(".copy-btn");
+  for (var i = 0; i < buttons.length; i++){
+    buttons[i].addEventListener("click", function(){
+      var target = document.getElementById(this.getAttribute("data-target"));
+      if (!target) return;
+      copyText(target.textContent, this);
+    });
+  }
+  // left-pane tab switching (templates / yaml viewers / help)
+  var tabs = document.querySelectorAll(".tab-btn");
+  for (var j = 0; j < tabs.length; j++){
+    tabs[j].addEventListener("click", function(){
+      var panelId = this.getAttribute("data-panel");
+      for (var k = 0; k < tabs.length; k++){
+        tabs[k].classList.remove("active");
+        tabs[k].setAttribute("aria-selected", "false");
+      }
+      this.classList.add("active");
+      this.setAttribute("aria-selected", "true");
+      var panels = document.querySelectorAll(".panel");
+      for (var m = 0; m < panels.length; m++){ panels[m].classList.add("hidden"); }
+      var active = document.getElementById(panelId);
+      if (active) active.classList.remove("hidden");
+    });
+  }
+  // theme: light default; toggle flips data-theme and re-propagates into the iframe
+  function currentTheme(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+  // right-pane view switching + theme propagation via the iframe URL hash.
+  // We ALWAYS set the full src (file + "#theme=...") so the child re-reads the theme;
+  // do NOT "optimize" this to mutate only location.hash — that is unreliable for a
+  // cross-origin sandboxed child.
+  var frame = document.getElementById("view-frame");
+  var viewTabs = document.querySelectorAll(".view-tab");
+  var currentFile = null;
+  if (frame){
+    var initial = frame.getAttribute("src") || "";
+    currentFile = initial.split("#")[0];
+  }
+  function applyFrameSrc(){
+    if (!frame || !currentFile) return;
+    frame.setAttribute("src", currentFile + "#theme=" + currentTheme());
+  }
+  for (var v = 0; v < viewTabs.length; v++){
+    viewTabs[v].addEventListener("click", function(){
+      for (var w = 0; w < viewTabs.length; w++){
+        viewTabs[w].classList.remove("active");
+        viewTabs[w].setAttribute("aria-selected", "false");
+      }
+      this.classList.add("active");
+      this.setAttribute("aria-selected", "true");
+      currentFile = this.getAttribute("data-file");
+      applyFrameSrc();
+    });
+  }
+  var toggle = document.getElementById("theme-toggle");
+  if (toggle){
+    toggle.addEventListener("click", function(){
+      var dark = currentTheme() === "dark";
+      if (dark){ document.documentElement.removeAttribute("data-theme"); }
+      else { document.documentElement.setAttribute("data-theme", "dark"); }
+      toggle.textContent = dark ? "🌙 ダーク" : "☀ ライト";
+      applyFrameSrc();
+    });
+  }
+})();
+</script>
+</body>
+</html>

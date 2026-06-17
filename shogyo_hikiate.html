@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 引当金</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 引当金</h1>
+  <p>2026-06-18 / Week3 ②：将来の費用・損失を前もって計上する</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>3級では貸倒引当金をやった。2級ではそれ以外の引当金（賞与・退職給付・修繕など）が登場する。
+    考え方は全部同じ：<strong>「将来の支出だが、原因は当期にある」→ 当期の費用として前もって計上</strong>。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 引当金の共通の型</h2>
+  <div class="card">
+    <div class="formula">（借）◯◯引当金繰入【費用】　（貸）◯◯引当金【負債 or 資産のマイナス】</div>
+    <p>どの引当金も、設定時はこの形。借方は費用（繰入）、貸方が引当金。</p>
+    <div class="point">引当金の4要件：①将来の費用・損失 ②原因が当期以前 ③発生の可能性が高い ④金額を合理的に見積れる。これを満たすものだけ引当金にできる。</div>
+  </div>
+
+  <h2>② 2級で出る主な引当金</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>引当金</th><th>内容</th><th>繰入の科目</th></tr>
+      <tr><td>貸倒引当金</td><td>売掛金などの貸し倒れに備える（3級既習）</td><td>貸倒引当金繰入</td></tr>
+      <tr><td>賞与引当金</td><td>来期支給するボーナスの当期負担分</td><td>賞与引当金繰入</td></tr>
+      <tr><td>退職給付引当金</td><td>従業員の将来の退職金の当期負担分</td><td>退職給付費用</td></tr>
+      <tr><td>修繕引当金</td><td>将来の大規模修繕に備える</td><td>修繕引当金繰入</td></tr>
+      <tr><td>商品保証引当金</td><td>販売後の無料修理に備える</td><td>商品保証引当金繰入</td></tr>
+    </table>
+  </div>
+
+  <h2>③ 引当金を取り崩すとき</h2>
+  <div class="card">
+    <p>実際に支出（修繕した・退職金を払った）が起きたら、積んでおいた引当金を取り崩す。</p>
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>修繕を実施（引当金300・超過50）</td><td class="col-debit"><span class="debit">修繕引当金</span> 300<br><span class="debit">修繕費</span> 50</td><td class="col-credit"><span class="credit">現金など</span> 350</td></tr>
+    </table>
+    <div class="warn">積んでおいた引当金を超える分は、当期の費用（修繕費など）で処理する。「引当金で足りなければ費用で補う」と覚える。</div>
+  </div>
+
+  <h2>④ 貸倒引当金（2級の上乗せ）</h2>
+  <div class="card">
+    <p>3級は売掛金全体に一律％だったが、2級では債権を区分して見積もる。</p>
+    <ul class="tight">
+      <li><strong>一般債権</strong>：過去の貸倒実績率で見積もる</li>
+      <li><strong>貸倒懸念債権・破産更生債権</strong>：個別に高い率（or 担保控除後の全額）で見積もる</li>
+    </ul>
+    <div class="point">基本の差額補充法は3級と同じ。区分ごとに計算して合計する、が2級の上乗せ。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>引当金の設定仕訳、借方・貸方の科目の型は？</summary><p>（借）◯◯引当金繰入【費用】（貸）◯◯引当金。</p></details>
+  <details><summary><span class="q-num">問2</span>退職給付引当金を設定するときの費用の科目名は？</summary><p>退職給付費用。</p></details>
+  <details><summary><span class="q-num">問3</span>修繕引当金300を積んでいたが、実際の修繕費が350かかった。差の50はどう処理？</summary><p>当期の費用（修繕費）として処理する。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

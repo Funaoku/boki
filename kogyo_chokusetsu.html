@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 直接原価計算・CVP分析</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#b45309; --accent2:#92400e; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#f5ecdf; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#fff7ed; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f4f3f0; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 直接原価計算・CVP分析</h1>
+  <p>2026-06-18 / Week5 ②：利益が出る仕組みを「変動費・固定費」で考える</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>これまでの原価計算（全部原価計算）は、製造原価を全部製品にのせた。
+    直接原価計算は、原価を <strong>「変動費」と「固定費」に分けて</strong>、利益管理に役立てる考え方。
+    「何個売れば黒字か？」を計算する <strong>CVP分析</strong> につながる。</p>
+  </div>
+
+  <h2>① 変動費 と 固定費</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>区分</th><th>意味</th><th>例</th></tr>
+      <tr><td><strong>変動費</strong></td><td>生産・販売量に<strong>比例して増える</strong>費用</td><td>材料費、出来高給</td></tr>
+      <tr><td><strong>固定費</strong></td><td>量に関係なく<strong>一定</strong>かかる費用</td><td>工場の家賃、減価償却費、月給</td></tr>
+    </table>
+    <div class="point">同じ原価でも「作る数が増えたら増えるか？」で分ける。
+    たくさん作っても家賃は変わらない＝固定費、材料は増える＝変動費。</div>
+  </div>
+
+  <h2>② 貢献利益（こうけんりえき）</h2>
+  <div class="card">
+    <div class="formula">貢献利益 ＝ 売上高 − 変動費<br>営業利益 ＝ 貢献利益 − 固定費</div>
+    <p>貢献利益＝売上から変動費を引いた、「固定費の回収と利益に貢献する分」。
+    限界利益とも呼ぶ。</p>
+    <div class="point">考え方の順番：まず1個売るごとに貢献利益がたまる → 積み上がって固定費を全部カバー → そこから先が利益。</div>
+  </div>
+
+  <h2>③ CVP分析・損益分岐点</h2>
+  <div class="card">
+    <p>CVP＝Cost(原価)・Volume(量)・Profit(利益)の関係。
+    <strong>損益分岐点＝利益ゼロ（トントン）になる売上・販売量</strong>。</p>
+    <div class="formula">貢献利益率 ＝ 貢献利益 ÷ 売上高<br>損益分岐点の売上高 ＝ 固定費 ÷ 貢献利益率<br>損益分岐点の販売量 ＝ 固定費 ÷ 1個あたり貢献利益</div>
+    <h3>目標利益を達成する売上</h3>
+    <div class="formula">必要売上高 ＝（固定費 ＋ 目標利益）÷ 貢献利益率</div>
+    <div class="warn">公式は「固定費 ÷ 貢献利益率（or 1個あたり貢献利益）」が基本形。
+    目標利益があれば固定費に足すだけ。この形を覚えれば応用がきく。</div>
+  </div>
+
+  <h2>④ 例で確認</h2>
+  <div class="card">
+    <p>販売単価@500円、1個あたり変動費@300円、固定費 100,000円。</p>
+    <div class="formula">1個あたり貢献利益 ＝ 500 − 300 ＝ 200円<br>損益分岐点 販売量 ＝ 100,000 ÷ 200 ＝ <strong>500個</strong><br>損益分岐点 売上高 ＝ 500個 × 500 ＝ 250,000円</div>
+    <p class="legend">→ 500個売ればトントン。501個目から利益が出る。</p>
+  </div>
+
+  <h2>⑤ 全部原価計算との利益の違い（発展）</h2>
+  <div class="card">
+    <p>固定製造費の扱いが違うため、在庫が増減すると2つの方法で営業利益がズレる。</p>
+    <ul class="tight">
+      <li><strong>全部原価計算</strong>：固定製造費を製品（在庫）にのせる → 売れ残ると費用が翌期へ繰り延べ</li>
+      <li><strong>直接原価計算</strong>：固定製造費はその期に全額費用 → 在庫に左右されない</li>
+    </ul>
+    <div class="point">2級では「在庫が増えると全部原価計算のほうが利益が大きく出る」という関係を押さえればOK。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>「工場の家賃」は変動費・固定費どっち？</summary><p>固定費（生産量に関係なく一定）。</p></details>
+  <details><summary><span class="q-num">問2</span>貢献利益の式は？</summary><p>貢献利益 ＝ 売上高 − 変動費。</p></details>
+  <details><summary><span class="q-num">問3</span>損益分岐点とは何の点？</summary><p>利益がゼロ（売上＝総費用）になる売上・販売量の点。</p></details>
+  <details><summary><span class="q-num">問4</span>単価@800・変動費@500・固定費 90,000。損益分岐点の販売量は？</summary><p>1個あたり貢献利益 ＝ 300。90,000 ÷ 300 ＝ <strong>300個</strong></p></details>
+  <details><summary><span class="q-num">問5</span>問4で、目標利益 30,000 を出すには何個売る？</summary><p>(90,000 + 30,000) ÷ 300 ＝ <strong>400個</strong></p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

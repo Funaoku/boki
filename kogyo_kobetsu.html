@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工業簿記 個別原価計算</title>
+<style>
+  :root {
+    --debit: #2563eb;
+    --credit: #dc2626;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --line: #e2e2dd;
+    --accent: #b45309;
+    --accent2: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; line-height: 1.8; color: #222; background: var(--bg); margin: 0; padding: 0; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 80px; }
+  header { background: var(--accent); color: #fff; padding: 28px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .9; font-size: .9rem; }
+  h2 { margin-top: 40px; padding: 8px 14px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 1.2rem; }
+  h3 { margin-top: 28px; color: var(--accent2); border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .debit { color: var(--debit); font-weight: 700; }
+  .credit { color: var(--credit); font-weight: 700; }
+  .legend { font-size: .85rem; margin: 4px 0 0; }
+  table.je { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+  table.je th, table.je td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  table.je th { background: #f5ecdf; }
+  table.je td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-debit { background: #eff5ff; }
+  .col-credit { background: #fef2f2; }
+  .point { background: #fffbe6; border-left: 5px solid #f1c40f; padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .warn { background: #fdecea; border-left: 5px solid var(--credit); padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  .formula { background: #fff7ed; border: 1px dashed var(--accent); border-radius: 6px; padding: 10px 14px; font-weight: 600; margin: 10px 0; }
+  details { background: #f4f3f0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--accent2); }
+  details[open] summary { margin-bottom: 8px; }
+  .q-num { display: inline-block; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 8px; margin-right: 6px; font-size: .85rem; }
+  ul.tight { margin: 6px 0; }
+  .tag { font-size: .8rem; color: #888; }
+  /* 原価計算表 */
+  table.cost { border-collapse: collapse; width: 100%; margin: 12px 0; text-align: right; font-variant-numeric: tabular-nums; }
+  table.cost th, table.cost td { border: 1px solid var(--line); padding: 8px 10px; }
+  table.cost th { background: #f5ecdf; text-align: center; }
+  table.cost td.lbl { text-align: left; background: #faf6f0; font-weight: 600; }
+  table.cost tr.total td { background: #fef3e7; font-weight: 700; }
+  table.cost .done { color: #15803d; font-weight: 700; }
+  table.cost .wip { color: var(--credit); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>工業簿記 個別原価計算</h1>
+  <p>2026-06-18 / Week2 ①：製品1つ（1注文）ごとの原価を出す</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>費目別で集めた原価（材料費・労務費・経費）を、いよいよ <strong>「どの製品にいくら」</strong> と割り当てて、製品ごとの原価を完成させる回。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <!-- ① 個別原価計算とは -->
+  <h2>① 個別原価計算ってどんなとき使う？</h2>
+  <div class="card">
+    <p><strong>個別原価計算＝「オーダーメイド（受注生産）」の会社で使う方法。</strong>
+    注文ごとに違うものを作る → 注文ごとに原価を集計する。</p>
+    <ul class="tight">
+      <li>例：船、建物、特注の機械、オーダー家具</li>
+      <li>注文ごとに <strong>製造指図書（しじしょ）</strong> を発行 → その単位で原価を集める</li>
+      <li>集計用の表が <strong>原価計算表</strong></li>
+    </ul>
+    <div class="point">対になる方法が「総合原価計算」（同じものを大量生産＝Week3でやる）。
+    <strong>個別＝オーダーメイド / 総合＝大量生産</strong> とセットで覚える。</div>
+  </div>
+
+  <!-- ② 直課と配賦 -->
+  <h2>② 直課（ちょっか）と 配賦（はいふ）</h2>
+  <div class="card">
+    <p>原価を製造指図書に割り当てる方法は2通り。前回の「直接費・間接費」がそのまま効いてくる。</p>
+    <table class="je">
+      <tr><th>原価</th><th>割り当て方</th><th>意味</th></tr>
+      <tr><td>直接費</td><td><strong>直課（賦課）</strong></td><td>その指図書に<strong>そのまま</strong>のせる（どの製品の分か分かるから）</td></tr>
+      <tr><td>間接費<br>(製造間接費)</td><td><strong>配賦</strong></td><td>共通費なので、<strong>基準で割り振る</strong>（何時間使ったか等で按分）</td></tr>
+    </table>
+    <div class="point">直接費は「直に課す」から<strong>直課</strong>。間接費は分けられないので基準で「配って賦す」から<strong>配賦</strong>。</div>
+  </div>
+
+  <!-- ③ 製造間接費の配賦 -->
+  <h2>③ 製造間接費の配賦（ここが計算の山）</h2>
+  <div class="card">
+    <div class="formula">① 配賦率 ＝ 製造間接費の合計 ÷ 配賦基準の合計<br>② 各製品への配賦額 ＝ 配賦率 × その製品の配賦基準</div>
+    <p>配賦基準＝「何で割り振るか」。直接作業時間・機械運転時間などがよく使われる。</p>
+
+    <h3>例</h3>
+    <p>製造間接費の合計 300,000円。配賦基準は直接作業時間で、合計 500時間。<br>
+    指図書#1 の作業時間が 200時間のとき：</p>
+    <div class="formula">配賦率 ＝ 300,000 ÷ 500 ＝ @600円/時間<br>#1への配賦額 ＝ 600 × 200時間 ＝ 120,000円</div>
+
+    <h3>実際配賦 と 予定配賦</h3>
+    <table class="je">
+      <tr><th>方法</th><th>使う配賦率</th><th>特徴</th></tr>
+      <tr><td>実際配賦</td><td>実際にかかった間接費で計算</td><td>月末まで金額が確定せず、計算が遅い・月ごとにブレる</td></tr>
+      <tr><td><strong>予定配賦</strong></td><td>あらかじめ決めた予定配賦率</td><td>早く計算できる・安定。実務でよく使う</td></tr>
+    </table>
+    <div class="warn">予定配賦だと、予定と実際にズレが出る。これが <strong>製造間接費配賦差異</strong>。
+    （細かい分析＝予算差異・操業度差異は、標準原価計算の回で深掘りする。今は「差が出る」だけ押さえればOK）</div>
+  </div>
+
+  <!-- ④ 完成と未完成 -->
+  <h2>④ 完成品 と 月末仕掛品</h2>
+  <div class="card">
+    <p>月末時点で、指図書は「完成した」か「まだ製造中」かに分かれる。</p>
+    <ul class="tight">
+      <li>完成した指図書の原価合計 → <strong>製品</strong>（完成品原価）</li>
+      <li>まだ完成していない指図書 → <strong>月末仕掛品</strong>（仕掛品に残る）</li>
+    </ul>
+
+    <h3>原価計算表のイメージ</h3>
+    <table class="cost">
+      <tr><th class="lbl">　</th><th>#1（完成）</th><th>#2（未完成）</th><th>合計</th></tr>
+      <tr><td class="lbl">直接材料費</td><td>80,000</td><td>50,000</td><td>130,000</td></tr>
+      <tr><td class="lbl">直接労務費</td><td>60,000</td><td>40,000</td><td>100,000</td></tr>
+      <tr><td class="lbl">製造間接費（配賦）</td><td>120,000</td><td>80,000</td><td>200,000</td></tr>
+      <tr class="total"><td class="lbl">合計</td><td class="done">260,000<br><span class="tag">→製品へ</span></td><td class="wip">170,000<br><span class="tag">→月末仕掛品</span></td><td>430,000</td></tr>
+    </table>
+    <div class="point">表の<strong>縦＝費目（材料/労務/間接）</strong>、<strong>横＝指図書（#1, #2…）</strong>。
+    完成した列は製品へ、未完成の列は仕掛品に残る。これが個別原価計算の全体像。</div>
+  </div>
+
+  <!-- ⑤ 仕訳の流れ -->
+  <h2>⑤ 仕訳の流れ（前回の流れ図とつながる）</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>場面</th><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td>直接費を直課</td><td class="col-debit"><span class="debit">仕掛品</span></td><td class="col-credit"><span class="credit">材料・賃金など</span></td></tr>
+      <tr><td>間接費を集計</td><td class="col-debit"><span class="debit">製造間接費</span></td><td class="col-credit"><span class="credit">材料・賃金・経費</span></td></tr>
+      <tr><td>製造間接費を配賦</td><td class="col-debit"><span class="debit">仕掛品</span></td><td class="col-credit"><span class="credit">製造間接費</span></td></tr>
+      <tr><td>製品が完成</td><td class="col-debit"><span class="debit">製品</span></td><td class="col-credit"><span class="credit">仕掛品</span></td></tr>
+    </table>
+    <div class="point">結局すべて <strong>仕掛品</strong> に集まり、完成した分だけ <strong>製品</strong> へ出ていく。
+    残ったのが月末仕掛品。前回までの流れ図と完全に同じ。</div>
+  </div>
+
+  <!-- 確認テスト -->
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+
+  <details>
+    <summary><span class="q-num">問1</span>個別原価計算は、どんな生産形態の会社で使う？ 対になる方法は？</summary>
+    <p>オーダーメイド（受注生産）の会社。対になるのは大量生産で使う「総合原価計算」。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問2</span>「直課」と「配賦」、直接費・間接費それぞれどっち？</summary>
+    <p>直接費＝直課（そのままのせる）／ 間接費＝配賦（基準で割り振る）。</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問3</span>製造間接費 400,000円、配賦基準は直接作業時間で合計 800時間。指図書#3 の作業時間 150時間への配賦額は？</summary>
+    <p>配賦率 ＝ 400,000 ÷ 800 ＝ @500円<br>#3 ＝ 500 × 150 ＝ <strong>75,000円</strong></p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問4</span>月末に、#1は完成・#2は未完成。それぞれの原価合計はどの勘定に行く？</summary>
+    <p>#1（完成）→ <strong>製品</strong>　／　#2（未完成）→ <strong>月末仕掛品</strong>（仕掛品に残る）</p>
+  </details>
+
+  <details>
+    <summary><span class="q-num">問5</span>予定配賦を使うと、予定と実際の差として何が出る？</summary>
+    <p><strong>製造間接費配賦差異</strong>。</p>
+  </details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+
+</div>
+</body>
+</html>

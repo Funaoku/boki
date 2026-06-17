@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 連結会計</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 連結会計</h1>
+  <p>2026-06-18 / Week5 ①：親会社と子会社をまとめて1つの会社として見る（商業の山場）</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>連結会計＝親会社と子会社をまとめて、企業グループ全体の財務諸表を作る手続き。
+    2級商業の山場だが、<strong>満点を狙う必要はない</strong>。基本の「型」を押さえて部分点を確実に取るのが戦略。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 連結とは（イメージ）</h2>
+  <div class="card">
+    <p>親会社が子会社の株式の過半数を持って支配しているとき、別会社でも「実質1つのグループ」として財務諸表を合算する。</p>
+    <ul class="tight">
+      <li>単純合算してから、グループ内部のダブりや矛盾を<strong>連結修正仕訳</strong>で消していく</li>
+      <li>子会社のうち親会社以外の持分＝<strong>非支配株主持分</strong></li>
+    </ul>
+    <div class="point">連結の作業は「①合算 → ②内部のものを消す（修正）」の2段階。修正仕訳のパターンを覚えるのがカギ。</div>
+  </div>
+
+  <h2>② 支配獲得日：投資と資本の相殺消去</h2>
+  <div class="card">
+    <p>親会社が持つ「子会社株式（投資）」と、子会社の「資本（純資産）」はグループ内では重複。これを相殺して消す。差額が <strong>のれん</strong>。</p>
+    <table class="je">
+      <tr><th class="col-debit">借方</th><th class="col-credit">貸方</th></tr>
+      <tr><td class="col-debit"><span class="debit">資本金・利益剰余金など</span>（子会社の資本）<br><span class="debit">のれん</span>（差額）</td><td class="col-credit"><span class="credit">子会社株式</span>（投資）<br><span class="credit">非支配株主持分</span></td></tr>
+    </table>
+    <div class="legend">のれん＝買収で払いすぎた分（ブランド価値など）。連結後は毎期償却する（販管費）。</div>
+  </div>
+
+  <h2>③ よく出る連結修正仕訳</h2>
+  <div class="card">
+    <table class="je">
+      <tr><th>項目</th><th>消すもの</th></tr>
+      <tr><td>のれんの償却</td><td>のれんを毎期一定額償却</td></tr>
+      <tr><td>子会社の当期純利益の振替</td><td>非支配株主に帰属する分を振り替え</td></tr>
+      <tr><td>配当金の修正</td><td>子会社が親会社へ払った配当を消去</td></tr>
+      <tr><td>債権債務の相殺</td><td>グループ内の売掛金・買掛金を相殺</td></tr>
+      <tr><td>未実現利益の消去</td><td>グループ内取引でのせた利益のうち、在庫に残る分を消す</td></tr>
+    </table>
+    <div class="warn">全部を完璧にしようとしない。「投資と資本の相殺」「のれん償却」「内部債権債務の相殺」あたりの<strong>定番だけ確実に</strong>すれば十分戦える。</div>
+  </div>
+
+  <h2>④ 学習の優先順位（戦略）</h2>
+  <div class="card">
+    <ol>
+      <li>連結のイメージ（合算→修正）をつかむ</li>
+      <li>投資と資本の相殺消去＋のれん の仕訳を書けるようにする</li>
+      <li>内部債権債務の相殺、配当金の修正</li>
+      <li>（余裕があれば）未実現利益の消去</li>
+    </ol>
+    <div class="point">連結は配点も読みにくい。<strong>商業の他の論点（工業も）を固めてから、連結は基本だけ</strong>——が2ヶ月プランの方針。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>連結の作業を2段階で言うと？</summary><p>①親子の財務諸表を合算 → ②グループ内部のダブり・矛盾を連結修正仕訳で消す。</p></details>
+  <details><summary><span class="q-num">問2</span>「投資と資本の相殺消去」で出る差額の科目名は？</summary><p>のれん。</p></details>
+  <details><summary><span class="q-num">問3</span>子会社のうち、親会社以外の持分を何という？</summary><p>非支配株主持分。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>

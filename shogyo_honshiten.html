@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商業簿記 本支店会計</title>
+<style>
+  :root { --debit:#2563eb; --credit:#dc2626; --bg:#f7f7f5; --card:#fff; --line:#e2e2dd; --accent:#0f766e; --accent2:#115e59; }
+  * { box-sizing: border-box; }
+  body { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; line-height:1.8; color:#222; background:var(--bg); margin:0; padding:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 18px 80px; }
+  header { background:var(--accent); color:#fff; padding:28px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; } header p { margin:0; opacity:.9; font-size:.9rem; }
+  h2 { margin-top:40px; padding:8px 14px; background:var(--accent); color:#fff; border-radius:6px; font-size:1.2rem; }
+  h3 { margin-top:28px; color:var(--accent2); border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .debit { color:var(--debit); font-weight:700; } .credit { color:var(--credit); font-weight:700; }
+  .legend { font-size:.85rem; margin:4px 0 0; }
+  table.je { border-collapse:collapse; width:100%; margin:10px 0; font-size:.95rem; }
+  table.je th, table.je td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  table.je th { background:#e6f0ee; }
+  .col-debit { background:#eff5ff; } .col-credit { background:#fef2f2; }
+  .point { background:#fffbe6; border-left:5px solid #f1c40f; padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .warn { background:#fdecea; border-left:5px solid var(--credit); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .formula { background:#effaf7; border:1px dashed var(--accent); border-radius:6px; padding:10px 14px; font-weight:600; margin:10px 0; }
+  details { background:#f1f5f4; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  details summary { cursor:pointer; font-weight:700; color:var(--accent2); }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; padding:1px 8px; margin-right:6px; font-size:.85rem; }
+  ul.tight { margin:6px 0; } .tag { font-size:.8rem; color:#888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>商業簿記 本支店会計</h1>
+  <p>2026-06-18 / Week4 ③：本店と支店の間のやり取りを記録する</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <strong>この回の位置づけ</strong>
+    <p>本店と支店がそれぞれ帳簿を持つとき、両者の取引をどう記録し、最後に1つの会社としてまとめるか（合併）を学ぶ。</p>
+    <p class="legend">色は共通：<span class="debit">借方＝青</span> / <span class="credit">貸方＝赤</span></p>
+  </div>
+
+  <h2>① 本店勘定・支店勘定（鏡の関係）</h2>
+  <div class="card">
+    <p>本店・支店の間のやり取りは、内部の「貸し借り」として記録する。</p>
+    <ul class="tight">
+      <li>本店の帳簿には <strong>「支店」勘定</strong>（支店への債権）</li>
+      <li>支店の帳簿には <strong>「本店」勘定</strong>（本店への債務）</li>
+    </ul>
+    <div class="point">この2つは <strong>必ず貸借が逆で同額（鏡の関係）</strong>になる。本店の「支店」借方残＝支店の「本店」貸方残。ここが一致チェックのポイント。</div>
+    <table class="je">
+      <tr><th>場面</th><th>本店の仕訳</th><th>支店の仕訳</th></tr>
+      <tr><td>本店が支店へ現金1,000送付</td><td>（借）<span class="debit">支店</span>1,000（貸）<span class="credit">現金</span>1,000</td><td>（借）<span class="debit">現金</span>1,000（貸）<span class="credit">本店</span>1,000</td></tr>
+    </table>
+  </div>
+
+  <h2>② 未達取引</h2>
+  <div class="card">
+    <p>決算時、片方は記録済みだがもう片方にまだ届いてない取引（未達）があると、本店・支店勘定が一致しない。
+    <strong>未達側で仕訳を追加</strong>して一致させる。</p>
+    <div class="warn">解き方：まず未達取引を処理して本店勘定＝支店勘定にしてから、合併財務諸表を作る。順番が大事。</div>
+  </div>
+
+  <h2>③ 合併（会社全体の財務諸表）</h2>
+  <div class="card">
+    <p>最後に本店と支店を合算して、1つの会社としての財務諸表を作る。</p>
+    <ul class="tight">
+      <li>内部取引（本店勘定・支店勘定）は<strong>相殺して消す</strong></li>
+      <li>内部利益（本店が支店に利益をのせて送った商品の未実現分）があれば控除</li>
+    </ul>
+    <div class="point">「内部のやり取りは会社全体で見ればプラマイゼロ」。だから合併時に相殺して消す、と理解すれば自然。</div>
+  </div>
+
+  <h2>✏️ 確認テスト（答えはクリックで開く）</h2>
+  <details><summary><span class="q-num">問1</span>本店の帳簿の「支店」勘定と、支店の「本店」勘定はどんな関係？</summary><p>貸借が逆で同額（鏡の関係）になる。</p></details>
+  <details><summary><span class="q-num">問2</span>本店が支店へ現金を送ったとき、支店側の貸方科目は？</summary><p>本店。</p></details>
+  <details><summary><span class="q-num">問3</span>合併財務諸表を作るとき、本店勘定・支店勘定はどうする？</summary><p>内部取引なので相殺して消す。</p></details>
+
+  <p style="text-align:center;margin-top:40px;color:#888;font-size:.85rem;">daily / boki — 自分用の復習資料</p>
+</div>
+</body>
+</html>
